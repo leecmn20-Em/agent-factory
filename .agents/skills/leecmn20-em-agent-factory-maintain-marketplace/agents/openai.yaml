@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Factory 마켓플레이스 정비"
+  short_description: "Agent Factory 완성 플러그인의 누락 요소와 등록 누락 정비"
+  default_prompt: "Use $leecmn20-em-agent-factory-maintain-marketplace to check and complete plugins and marketplace registrations in this repository, asking about ambiguous items."
