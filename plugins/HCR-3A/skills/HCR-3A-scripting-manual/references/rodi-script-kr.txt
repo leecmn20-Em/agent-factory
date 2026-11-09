@@ -1,0 +1,6520 @@
+=== PDF PAGE 1 ===
+Rodi Script API 매뉴얼 
+Hanwha Robotics — Rodi Script Programming Guide 
+목차 
+• 1 장. 스크립트 문법 (Grammar) 
+  - 1.1 변수 
+  - 1.2 데이터 타입 
+  - 1.3 연산자 
+  - 1.4 흐름 제어 
+  - 1.5 함수 
+  - 1.6 데이터 타입별 주요 메서드 
+• 2 장. 모션 (Motion) API 
+  - 2.1 기본 모션 
+  - 2.2 모션 제어 
+  - 2.3 속도·저크 옵션 
+  - 2.4 정보 조회 
+  - 2.5 조그·인칭 
+  - 2.6 녹화 재생 
+  - 2.7 추가 동작 (위빙) 
+• 3 장. I/O API 
+  - 3.1 디지털 I/O 기본 
+  - 3.2 다중 디지털 I/O 
+  - 3.3 아날로그 I/O 
+  - 3.4 도구 전원· LED 
+=== PDF PAGE 2 ===
+• 4 장. 용접 (Welding) API 
+  - 4.1 위빙 모션 
+  - 4.2 토치 제어 
+  - 4.3 스틱 처리 
+  - 4.4 와이어 송급 (인칭) 
+  - 4.5 가스 체크·리셋 
+  - 4.6 아크 센싱 
+• 5 장. 좌표/포즈 변환 (Convert) API 
+  - 5.1 순기구학·역기구학 
+  - 5.2 포즈 연산 
+  - 5.3 좌표계 
+• 6 장. RS485 시리얼 통신 API 
+  - 6.1 설정·상태 조회 
+  - 6.2 송수신 제어 
+  - 6.3 Modbus RTU 
+• 7 장. 공구 중심점 (TCP) API 
+  - 7.1 TCP 정의 
+  - 7.2 페이로드·무게중심 
+  - 7.3 충돌 경계 형상 
+• 8 장. 컨베이어 (Conveyor) API 
+  - 8.1 conveyorEncoderEnable — 인코더 활성화 
+  - 8.2 conveyorEncoderDisable — 인코더 비활성화 
+  - 8.3 conveyorStart — 컨베이어 추종 시작 
+  - 8.4 conveyorStop — 컨베이어 추종 정지 
+  - 8.5 conveyorCalculateEncoderOffset — 인코더 시작점 오프셋 계산 
+=== PDF PAGE 3 ===
+• 9 장. 외부 모션 (External Move) API 
+  - 9.1 externalMoveBegin — 외부 모션 모드 시작 
+  - 9.2 externalMoveEnd — 외부 모션 모드 종료 
+  - 9.3 externalMoveJoint — 외부 조인트 이동 
+  - 9.4 externalMoveLinear — 외부 직선 이동 
+• 10 장. 힘 제어 (Force Control) API 
+  - 10.1 모드 활성화·상태 
+  - 10.2 좌표계 
+  - 10.3 목표 힘/토크·방향 
+  - 10.4 속도·가속도·감속도 한계 
+  - 10.5 임피던스 파라미터 — 댐핑·관성·강성 
+  - 10.6 접근 속도· LPF 
+  - 10.7 바이어스·실제 측정값 
+  - 10.8 내장 힘토크 센서 (FT Sensor) 
+  - 10.9 외부 힘토크 센서 (External FT) 
+• 11 장. 통신 (Communication) API 
+  - 11.1 네트워크 TCP/IP 
+  - 11.2 시리얼 
+  - 11.3 Modbus 
+  - 11.4 EtherNet/IP 
+  - 11.5 MQTT 
+  - 11.6 IO-Link 
+  - 11.7 RPC 
+• 12 장. 내장 타입 (Built-in Types) 
+  - 12.1 Math 
+  - 12.2 Buffer 
+  - 12.3 Array 
+=== PDF PAGE 4 ===
+  - 12.4 JSON 
+  - 12.5 Console 
+• 13 장. 보조 함수 (Helpers) 
+  - 13.1 핵심 헬퍼 
+  - 13.2 로봇 상태 조회 
+  - 13.3 Util 
+  - 13.4 Logger 
+  - 13.5 Convert 
+  - 13.6 Program 
+  
+=== PDF PAGE 5 ===
+1 장. 스크립트 문법 (Grammar) 
+Rodi 스크립트는 ECMAScript 5 (자바스크립트 ES5) 기반의 언어입니다. 이 챕터는 로봇 프로그램을 작성할 
+때 사용하는 핵심 문법과 예제를 정리한 것으로, 우리 스크립트 편집기에서 동작 가능한 ES5 규격을 
+기준으로 작성되었습니다. 
+섹션 구성 
+• 1.1 변수 (Variables) 
+• 1.2 데이터 타입 (Data Types) 
+• 1.3 연산자 (Operators) 
+• 1.4 흐름 제어 (Flow Control) 
+• 1.5 함수 (Functions) 
+• 1.6 데이터 타입별 주요 메서드 (Advanced Data Types) 
+ 
+1.1 변수 
+변수는 var 키워드를 사용하여 선언합니다. 
+var a = 10; 
+var b = "string"; 
+var c = [1, 2, 3, 4]; 
+var d = {x: 1, y: 2, z: 3}; 
+• 변수명은 영문자, 숫자, 언더바(_), 달러 기호($)를 사용할 수 있으나 첫 글자로 숫자는 사용할 수 
+없습니다. 
+• 대소문자를 구분합니다. 
+ 
+1.2 데이터 타입 
+1.2.1 number — 숫자 
+=== PDF PAGE 6 ===
+자바스크립트는 정수와 실수를 구분하지 않고 단일 숫자 타입(64 비트 부동 소수점)을 사용합니다. 아주 
+크거나 작은 숫자는 지수 표기법으로 작성할 수 있습니다. 
+let x = 3.14;    // 소수점이 있는 숫자 
+let y = 3;       // 소수점이 없는 숫자 
+let xLarge = 123e5;   // 12300000 (지수 표기법) 
+let ySmall = 123e-5;  // 0.00123 
+• 정밀도(Precision): 정수는 최대 15 자리까지 정확하게 계산됩니다. 소수점 산술 연산은 100% 
+정확하지 않을 수 있습니다. 
+  ```javascript 
+  let x = 0.2 + 0.1;         // x 는 0.30000000000000004 가 됨 
+  let fixed = (0.2  10 + 0.1  10) / 10; // 0.3 (정확함) 
+  ``` 
+• 숫자와 문자열 더하기: + 연산자는 숫자 더하기와 문자열 연결 모두에 사용됩니다. 숫자와 문자열을 
+더하면 결과는 문자열 연결이 됩니다. 
+  ```javascript 
+  let x = 10; 
+  let y = "20"; 
+  let z = x + y; // "1020" (문자열) 
+  ``` 
+• NaN (Not a Number): 숫자가 아님을 뜻하는 예약어입니다. 숫자가 아닌 문자열과 연산 시 발생합니다. 
+  ```javascript 
+  let x = 100 / "Apple";  // x 는 NaN 이 됨 
+  isNaN(x);               // true 반환 
+  ``` 
+• Infinity: 0 으로 나누거나 계산 범위 한계를 넘을 때 발생합니다. 
+  ```javascript 
+  let x = 2 / 0;          // Infinity 
+  let y = -2 / 0;         // -Infinity 
+  ``` 
+=== PDF PAGE 7 ===
+• Hexadecimal (16 진수): 0x 로 시작하면 16 진수로 해석됩니다. 
+  ```javascript 
+  let x = 0xFF;           // x 는 255 가 됨 
+  ``` 
+1.2.2 string — 문자열 
+텍스트 데이터를 표현할 때 사용하며, 작은따옴표(')나 큰따옴표(")로 묶어 선언합니다. 
+let carName1 = "Volvo XC60"; 
+let carName2 = 'Volvo XC60'; 
+1.2.3 array — 배열 
+고수준의 리스트와 같은 객체로, 순서가 있는 목록을 생성하고 다룰 때 사용합니다. 
+let fruits = ['Apple', 'Banana']; 
+console.log(fruits.length); // 2 
+ 
+let first = fruits[0]; // Apple 
+let last = fruits[fruits.length - 1]; // Banana 
+1.2.4 json (object) — 객체 
+데이터를 이름(key)과 값(value)의 쌍으로 표현하는 객체 표기법입니다. 
+let employee = {firstName:"John", lastName:"Doe"}; 
+let employees = [ 
+  {firstName:"John", lastName:"Doe"}, 
+  {firstName:"Anna", lastName:"Smith"}, 
+  {firstName:"Peter", lastName:"Jones"} 
+]; 
+ 
+// JSON 형식의 텍스트를 자바스크립트 객체로 변환 
+let text = '{ "employees" : [' + 
+  '{ "firstName":"John" , "lastName":"Doe" },' + 
+  '{ "firstName":"Anna" , "lastName":"Smith" },' + 
+  '{ "firstName":"Peter" , "lastName":"Jones" } ]}'; 
+let obj = JSON.parse(text); 
+ 
+=== PDF PAGE 8 ===
+1.3 연산자 
+1.3.1 산술 연산자 (Arithmetic Operators) 
+숫자 연산을 수행하는 연산자입니다. 
+• + (더하기), - (빼기), * (곱하기), / (나누기), % (나머지), ++ (증가), -- (감소) 
+1.3.2 할당 연산자 (Assignment Operators) 
+변수에 값을 할당하는 연산자입니다. 
+• =, +=, -=, *=, /=, %=, <<=, >>=, &=, ^=, |= 
+1.3.3 비교 연산자 (Comparison Operators) 
+값을 비교하여 참(true) 또는 거짓(false)을 반환합니다. 
+• == (값 일치), === (값과 타입 일치), != (불일치), !== (값 또는 타입 불일치) 
+• >, <, >=, <= 
+• ? (삼항 연산자) 
+1.3.4 논리 연산자 (Logical Operators) 
+논리식을 평가합니다. 
+• && (AND), || (OR), ! (NOT) 
+1.3.5 비트 연산자 (Bitwise Operators) 
+32 비트 정수를 기준으로 비트 연산을 수행합니다. 
+• & (AND), | (OR), ~ (NOT), ^ (XOR), << (왼쪽 시프트), >> (오른쪽 시프트) 
+  (주의: 자바스크립트는 32 비트 부호 있는 정수로 연산하므로 `~5`는 `-6`을 반환합니다.) 
+ 
+1.4 흐름 제어 
+1.4.1 조건문 (if / else if / else) 
+=== PDF PAGE 9 ===
+조건에 따라 코드를 실행합니다. 
+(Falsy 값: false, undefined, null, 0, NaN, 빈 문자열 "" 은 조건식에서 거짓으로 평가됩니다.) 
+var x = 10; 
+if (x > 50) { 
+    console.log("x is greater than 50"); 
+} else if (x < 50) { 
+    console.log("x is less than 50"); 
+} else { 
+    console.log("x equals 50"); 
+} 
+ 
+// 문자열 비교 (크기 비교 연산자를 사용해 아웃풋 정렬 등에 활용 가능) 
+var a = 'a'; 
+var b = 'b'; 
+if (a < b) { 
+    console.log(a + ' is less than ' + b); 
+} 
+1.4.2 선택문 (switch) 
+다양한 조건 값에 따라 제어 흐름을 분기합니다. break 를 생략하면 다음 case 문으로 제어 흐름이 
+흘러갑니다. 
+var fruitType = 'Oranges'; 
+switch (fruitType) { 
+  case 'Oranges': 
+    console.log('Oranges are $0.59 a pound.'); 
+    break; 
+  case 'Apples': 
+    console.log('Apples are $0.32 a pound.'); 
+    break; 
+  default: 
+    console.log('Sorry, we are out of ' + fruitType + '.'); 
+} 
+1.4.3 반복문 (for, for-in, for-of) 
+• for: 특정 횟수만큼 루프를 실행합니다. 
+  ```javascript 
+  var step; 
+  for (step = 0; step < 5; step++) { 
+      console.log('Walking east one step'); 
+=== PDF PAGE 10 ===
+  } 
+  ``` 
+• for-in: 객체의 속성(Key)을 열거하여 순회합니다. 
+  ```javascript 
+  var o = {a:1, b:2, c:3}; 
+  for (var prop in o) { 
+      console.log("o." + prop + " = " + o[prop]); 
+  } 
+  ``` 
+• for-of: 배열의 요소(Value)를 순회합니다. 
+  ```javascript 
+  var arr = [3, 5, 7]; 
+  for (var i of arr) { 
+      console.log(i); // 3, 5, 7 순으로 출력 
+  } 
+  ``` 
+1.4.4 조건 반복문 (while, do-while) 
+• while: 조건식의 평가 결과가 참인 동안 실행을 반복합니다. 
+  ```javascript 
+  var i = 0; 
+  while (i < 5) { 
+      i++; 
+  } 
+  ``` 
+• do-while: 루프 본문을 최소 1 회 실행한 후 계속 반복할 것인지 조건을 체크합니다. 
+  ```javascript 
+  var result = ''; 
+  var i = 0; 
+  do { 
+      i += 1; 
+=== PDF PAGE 11 ===
+      result += i + ' '; 
+  } while (i < 5); 
+  ``` 
+1.4.5 루프 제어 (break, continue) 
+• break: 루프를 즉시 완전히 종료하고 탈출합니다. 
+  ```javascript 
+  var a = [1, 2, 3, 4, 5]; 
+  for (var i = 0; i < a.length; i++) { 
+      if (a[i] == 4) break; 
+      console.log(a[i]); 
+  } 
+  ``` 
+• continue: 현재 반복 주기의 나머지 코드를 무시하고 다음 루프 반복 조건으로 바로 넘어갑니다. 
+  ```javascript 
+  var i = 0, n = 0; 
+  while (i < 5) { 
+      i++; 
+      if (i == 3) continue; 
+      n += i; 
+  } 
+  console.log(n); // 12 (3 을 제외한 합산 결과) 
+  ``` 
+ 
+1.5 함수 
+1.5.1 함수 정의 및 표현식 
+함수는 선언식이나 변수에 익명 함수를 할당하는 표현식 형태로 정의할 수 있습니다. 
+=== PDF PAGE 12 ===
+// 함수 선언문 (Function Declaration) 
+function square(number) { 
+    return number * number; 
+} 
+ 
+// 함수 표현식 (Function Expression) 
+var square = function(number) { 
+    return number * number; 
+}; 
+1.5.2 파라미터 (기본값 및 가변 인자) 
+• 기본 파라미터 처리 (ES5): 인자값 전달이 누락되면 해당 변수는 undefined 가 되므로, 아래와 같이 
+기본값을 할당해 줍니다. 
+  ```javascript 
+  function multiply(a, b) { 
+      if(a === undefined) a = 1; 
+      if(b === undefined) b = 1; 
+      return a * b; 
+  } 
+  ``` 
+• 가변 인자 (Rest Parameters): 파라미터 개수가 제한되지 않는 경우 ...arg 문법을 사용합니다. 
+  ```javascript 
+  function sum(...arg) { 
+      var s = 0; 
+      for (var i = 0; i < arg.length; i++) { 
+          s += arg[i]; 
+      } 
+      return s; 
+  } 
+  ``` 
+1.5.3 콜백 함수 (Callback Function) 
+함수의 파라미터로 동작할 함수를 전달하여 특정 시점(비동기 완료 등)에 다시 호출되게 구현합니다. 
+=== PDF PAGE 13 ===
+function myFunction(param1, param2, callback) { 
+    console.log('param1 : ', param1, ',  param2 : ', param2); 
+    if(callback) callback(param1 + param2); 
+} 
+ 
+myFunction(10, 20, function(res) { 
+    console.log(res); // 30 
+}); 
+1.5.4 내부 함수 (Inner Function) 
+함수 내부에 보조 목적으로 로컬 함수를 정의해 사용할 수 있습니다. 
+function outer(num1) { 
+    var num2 = 5; 
+    function inner() { 
+        return num1 * num2; 
+    } 
+    return inner(); 
+} 
+1.5.5 즉시 실행 함수 (IIFE) 
+선언되자마자 스스로를 즉시 실행하여 임시 스코프를 유지할 때 사용합니다. 
+(function () { 
+    var x = "Hello!!"; 
+    console.log(x); 
+})(); 
+1.5.6 스레드 비동기 제어 (Thread) 
+병렬 제어 로직을 실행하기 위해 별도 스레드를 생성하여 처리하는 로직 구조입니다. wait() API 를 통해 
+대기 처리를 수행할 수 있습니다. 
+console.log('before thread'); 
+ 
+Thread(function(){ 
+    var cnt = 0; 
+    while(true) { 
+        console.log('thread - ', cnt); 
+        cnt++; 
+        wait(100); // 100ms 대기 
+    } 
+}); 
+=== PDF PAGE 14 ===
+ 
+wait(1000 * 10); // 10 초 대기하여 스크립트 즉시 종료 방지 
+console.log('after thread'); 
+ 
+1.6 데이터 타입별 주요 메서드 
+1.6.1 Array(배열) 메서드 
+• concat(): 여러 배열을 결합하여 새로운 복사본을 반환합니다. 
+• copyWithin(): 배열의 특정 구간 요소를 같은 배열 내 다른 인덱스 위치에 복제합니다. 
+• entries(): 키/값 쌍을 제공하는 Iterator 객체를 반환합니다. 
+• fill(): 배열의 각 요소를 임의의 정적 값으로 채웁니다. 
+• includes(): 배열이 지정한 요소를 포함하는지 여부를 true/false 로 판별합니다. 
+• indexOf(), lastIndexOf(): 요소가 위치한 배열 인덱스를 앞 또는 뒤에서 찾아 반환합니다. 
+• join(): 모든 요소를 특정 문자로 구분해 결합한 단일 문자열을 만듭니다. 
+• pop(), push(): 배열 끝에 새로운 요소를 삽입하거나 마지막 요소를 제거해 반환합니다. 
+• shift(), unshift(): 배열 맨 앞부분에 요소를 삽입하거나 첫 번째 요소를 제거해 반환합니다. 
+• reverse(): 배열 요소 순서를 뒤바꿉니다. 
+• slice(): 원본을 변경하지 않고 지정 인덱스 구간만큼을 쪼개어 새 배열로 가져옵니다. 
+• sort(): 순서에 맞춰 요소를 오름차순/내림차순 정렬합니다. 
+• splice(): 인덱스 요소를 대치, 삽입, 제거합니다. 
+• toString(): 배열 요소들을 나열한 문자열을 생성합니다. 
+1.6.2 Number(숫자) 메서드 
+• toString(): 숫자를 문자열 데이터 타입으로 변환합니다. (예: (128).toString(16)과 같이 전달해 
+특정 진법 문자열로 반환 가능) 
+• toExponential(): 소수점 자릿수를 반올림하여 지수 표기법의 문자열로 변환합니다. 
+• toFixed(): 지정한 소수점 자릿수만큼만 자르고 문자열로 반환합니다. 
+• toPrecision(): 유효 자릿수를 지정해 그에 맞게 표기된 문자열로 변환합니다. 
+• valueOf(): 숫자 변수의 원시값(Primitive)을 반환합니다. 
+=== PDF PAGE 15 ===
+1.6.3 String(문자열) 메서드 
+• repeat(): 기존 문자열을 특정 횟수만큼 반복 복사한 새 문자열을 반환합니다. 
+• replace(): 특정 텍스트나 정규식 매치 결과를 찾아 다른 문자열로 바꾼 후 새 문자열로 가져옵니다. 
+• search(): 매핑되는 문자열이나 정규식을 검색해 첫 번째 인덱스 오프셋을 반환합니다 (실패 시 -1). 
+• slice(), substring(), substr(): 문자열 내용 중 특정 구간을 잘라내어 새 문자열을 가져옵니다. 
+• split(): 지정 구분 문자로 쪼개 배열 형식으로 쪼갭니다. 
+• startsWith(): 해당 문자로 문자열이 시작하는지 확인합니다. 
+• toLowerCase(), toUpperCase(): 영어 알파벳 대소문자 변환 결과를 반환합니다. 
+• trim(), trimLeft(), trimRight(): 좌우 또는 한쪽 방향의 연속 공백을 정리합니다. 
+  
+=== PDF PAGE 16 ===
+2 장. 모션 (Motion) API 
+로봇의 이동 동작을 명령하는 API 들입니다. 조인트 공간 이동, 직선 이동, 원호/원 이동 등 작업에서 가장 
+빈번하게 사용되는 함수들이 모여 있습니다. 
+이 챕터의 모든 함수는 블로킹(blocking) 동작이 기본입니다. 즉, 호출하면 모션이 완료될 때까지 다음 
+줄로 진행하지 않습니다. 
+비동기 모드 (`opts.async_mode: true`) 
+moveJoint, moveArc, moveLinear, moveCircle, moveCircleRepeat, additionalMoveLinear, 
+additionalMoveArc, additionalMoveCircle 함수들은 opts.async_mode 를 true 로 지정하면 모션 완료를 
+기다리지 않고 즉시 `command_id`(number) 를 반환합니다. 이 id 를 `waitForMoveEnd(command_id)`에 
+넘기면 해당 모션이 완료될 때까지 대기할 수 있어, 모션이 진행되는 동안 I/O 제어 등 다른 작업을 병렬로 
+처리한 뒤 임의 시점에 동기화하는 패턴을 구현할 수 있습니다. 
+섹션 구성 
+• 2.1 기본 모션 — moveJoint, moveLinear, moveArc, moveCircle, moveCircleRepeat, moveLinearEx 
+• 2.2 모션 제어 — moveStop, moveFlush, waitForMoveEnd 
+• 2.3 속도·저크 옵션 — setSpeedFactor, setRobotSpeedFactor, setJerkPercentage, 
+setJerkPercentageReset 
+• 2.4 정보 조회 — getTargetPose, checkRunnableMotion 
+• 2.5 조그·인칭 — jogInching, jogInchingOrientation 
+• 2.6 녹화 재생 — getStartJointAngleFromRecordingData, playbackRecordingData 
+• 2.7 추가 동작(위빙) — additionalMoveLinear, additionalMoveArc, additionalMoveCircle 
+ 
+2.1 기본 모션 
+2.1.1 moveJoint — 조인트 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: moveJoint(joint, m_v=50, m_a=100, opts={}, arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+joint joint — joint angle. 
+=== PDF PAGE 17 ===
+m_v number 50 max velocity. (degree/s) 
+m_a number 100 max acceleration. 
+(degree/s^2) 
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : 
+Calculate radius 
+automatically.) 
+opts.motion_name string — Blocking until the motion is 
+completely finished. 
+opts.robot_id number — the ID of the robot to 
+move. 
+opts.async_mode boolean — Enables asynchronous 
+mode. When true, the 
+function does not wait for 
+the motion to finish and 
+returns immediately with 
+the started motion's 
+command_id. 
+opts.start_condition string — move start io trigger. ex)if 
+you want to start, when 
+D_GEN_OUT_0 is high input 
+this param: start_condition: 
+getGeneralDigitalInput(0) 
+== 1 
+arrivedCallback function —  
+Return: number\|void — When opts.async_mode is true, returns the command_id of the started motion 
+immediately. Pass this id to waitForMoveEnd(command_id) to wait until that motion completes. When 
+opts.async_mode is false or omitted, returns nothing and the call blocks until the motion finishes. / 
+<!-- AUTO:END --> 
+기능 
+로봇의 6 개 관절을 지정한 각도로 동시에 이동시킵니다. 경로(공간상 궤적)는 보장하지 않지만 이동 
+시간이 가장 짧고 관절 변위를 최소화하기 때문에, 작업 위치 사이를 빠르게 옮길 때나 안전한 대기 
+자세로 복귀할 때 자주 사용됩니다. 
+사용 시나리오 
+• 홈 포지션 복귀 — 작업이 끝나고 안전한 자세로 돌아갈 때 
+• 대기 자세에서 작업 영역으로 진입 — 직선 경로가 필요 없는 큰 이동 
+• 장애물 회피가 필요 없는 영역에서의 위치 변경 
+장애물과의 거리가 가깝거나 도구(TCP) 경로가 중요한 작업(예: 용접, 도장)에는 moveLinear 를 
+권장합니다. 
+=== PDF PAGE 18 ===
+파라미터 
+이름 타입 필수 기본값 설명 
+joint joint ✓ — 목표 관절 각도. [j1, j2, 
+j3, j4, j5, j6] 형태의 
+배열. 단위는 
+도(degree). 
+m_v number  50 최대 각속도 (degree/s). 
+m_a number  100 최대 각가속도 
+(degree/s² ). 
+opts.radius number  — 블렌딩 반경 (mm). 
+0 이면 자동 계산. 
+이전·다음 모션과 
+부드럽게 연결할 때 
+사용. 
+opts.motion_name string  — 모션 이름. 완료 시까지 
+블로킹. 
+opts.robot_id number  — 멀티 로봇 환경에서 
+이동할 로봇 ID. 
+opts.async_mode boolean  false true 로 설정하면 모션 
+완료를 기다리지 않고 
+즉시 command_id 를 
+반환. 
+opts.start_condition string  — 모션 시작을 위한 I/O 
+트리거 조건. 예: 
+getGeneralDigitalInput(0) 
+== 1. 
+arrivedCallback function  — 모션 완료 시 호출되는 
+콜백 함수. 
+리턴값 
+조건 타입 설명 
+opts.async_mode === true number 시작된 모션의 command_id. 
+waitForMoveEnd(command_id)로 
+완료 대기 가능. 
+그 외 void 반환값 없음. 모션이 끝날 때까지 
+블로킹. 
+=== PDF PAGE 19 ===
+예제 
+기본 예제 — 홈 포지션으로 이동 
+moveJoint([0, 0, 0, 0, 0, 0]); 
+속도/가속도 지정 
+moveJoint([0, -30, 90, 0, 90, 0], 20, 50); 
+블렌딩으로 연속 동작 부드럽게 연결 
+moveJoint([0, -30, 90, 0, 90, 0], 50, 100, { radius: 80 }); 
+moveJoint([45, -30, 90, 0, 90, 0], 50, 100, { radius: 80 }); 
+moveJoint([0, 0, 0, 0, 0, 0]); 
+비동기 모드 + `command_id` 활용 
+const cmdId = moveJoint( 
+    [0, 0, 0, 0, 0, 0], 
+    50, 100, 
+    { async_mode: true } 
+); 
+ 
+setGeneralDigitalOutput(0, 1); 
+console.log("모션 진행 중..."); 
+ 
+waitForMoveEnd(cmdId); 
+ 
+2.1.2 moveLinear — 직선 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: moveLinear(type, pose, m_v=100, m_a=1000, opts={}, arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+pose pose — target pose. 
+m_v number 100 max velocity. (mm/s). 
+m_a number 1000 max acceleration. 
+(mm/s^2). 
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : 
+Calculate radius 
+automatically.) 
+opts.orientation_mode boolean — orientation interpolation 
+=== PDF PAGE 20 ===
+mode. 'axis', 'slerp', 'auto'. 
+(In common motion, the 
+default value is 'slerp') 
+opts.motion_name string — Blocking until the motion is 
+completely finished. 
+opts.robot_id number — the ID of the robot to 
+move. 
+opts.async_mode boolean — Enables asynchronous 
+mode. When true, the 
+function does not wait for 
+the motion to finish and 
+returns immediately with 
+the started motion's 
+command_id. 
+opts.start_condition string — move start io trigger. ex)if 
+you want to start, when 
+D_GEN_OUT_0 is high input 
+this param: start_condition: 
+getGeneralDigitalInput(0) 
+== 1 
+arrivedCallback function —  
+Return: number\|void — When opts.async_mode is true, returns the command_id of the started motion 
+immediately. Pass this id to waitForMoveEnd(command_id) to wait until that motion completes. When 
+opts.async_mode is false or omitted, returns nothing and the call blocks until the motion finishes. / 
+<!-- AUTO:END --> 
+기능 
+도구 끝점(TCP) 또는 플랜지가 시작점에서 목표점까지 공간상 직선 경로를 그리며 이동합니다. 경로가 
+작업물 표면을 따라가야 하거나, 충돌 회피를 위해 궤적이 중요한 작업에 사용합니다. 
+사용 시나리오 
+• 용접/도장/실링 같이 일정한 궤적이 필요한 작업 
+• 부품 픽업·내려놓기 직전의 접근 동작 — 비스듬한 접근으로 충돌 방지 
+• 카메라 측정 위치로 이동 — 측정 경로 자체가 의미 있는 경우 
+조인트 한계나 특이점(singularity) 근처를 지나가는 직선 경로는 실패할 수 있습니다. 이때는 
+`checkRunnableMotion`으로 사전 검증하거나 moveJoint 로 우회하세요. 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 포즈 기준. 
+'flange'(플랜지 중심) 
+=== PDF PAGE 21 ===
+또는 'tcp'(공구 
+중심). 
+pose pose ✓ — 목표 포즈. [x, y, z, rx, 
+ry, rz] 형태. 단위는 
+mm 와 degree. 
+m_v number  100 최대 선속도 (mm/s). 
+m_a number  1000 최대 가속도 
+(mm/s² ). 
+opts.radius number  — 블렌딩 반경 (mm). 
+0 이면 자동 계산. 
+opts.orientation_mode string  'slerp' 자세 보간 방식. 
+'axis'(축 고정) / 
+'slerp'(구면 선형 
+보간) / 'auto'. 
+opts.motion_name string  — 모션 이름. 완료 
+시까지 블로킹. 
+opts.robot_id number  — 멀티 로봇 환경에서 
+이동할 로봇 ID. 
+opts.async_mode boolean  false true 로 설정하면 
+모션 완료를 
+기다리지 않고 즉시 
+command_id 를 
+반환. 
+opts.start_condition string  — 모션 시작을 위한 
+I/O 트리거 조건. 
+arrivedCallback function  — 모션 완료 시 
+호출되는 콜백. 
+리턴값 
+조건 타입 설명 
+opts.async_mode === true number 시작된 모션의 command_id. 
+그 외 void 반환값 없음. 블로킹. 
+예제 
+기본 예제 
+moveLinear('tcp', [300, 0, 400, 180, 0, 0]); 
+=== PDF PAGE 22 ===
+접근/이탈 동작 — 픽업 위치 위 100mm 에서 직선으로 하강 
+const pickPose = [400, 200, 100, 180, 0, 0]; 
+const approachPose = [400, 200, 200, 180, 0, 0]; 
+ 
+moveJoint([0, -30, 90, 0, 90, 0]); 
+moveLinear('tcp', approachPose, 200, 1000); 
+moveLinear('tcp', pickPose, 50, 500); 
+// 그리퍼 동작 
+moveLinear('tcp', approachPose, 50, 500); 
+비동기 모드 — 모션 중 I/O 제어 
+const cmdId = moveLinear('tcp', [400, 0, 300, 180, 0, 0], 100, 500, { 
+    async_mode: true 
+}); 
+ 
+setGeneralDigitalOutput(2, 1);   // 진공 펌프 ON 
+sleep(0.5); 
+ 
+waitForMoveEnd(cmdId); 
+ 
+2.1.3 moveArc — 원호 이동 (한 경유점) 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: moveArc(type, pass_pose, pose, m_v=100, m_a=1000, s_v=0, e_v=0, opts={}, 
+arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+pass_pose pose — passing pose. 
+pose pose — target pose. 
+m_v number 100 max velocity. (mm/s) 
+m_a number 1000 max acceleration. 
+(mm/s^2) 
+s_v number 0 start velocity. (mm/s). 
+e_v number 0 end velocity. (mm/s). 
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : 
+Calculate radius 
+automatically.) 
+opts.orientation_mode boolean — orientation interpolation 
+mode. 'axis', 'slerp', 'auto'. 
+(In common motion, the 
+default value is 'slerp') 
+opts.motion_name string — Blocking until the motion is 
+=== PDF PAGE 23 ===
+completely finished. 
+opts.robot_id number — the ID of the robot to 
+move. 
+opts.async_mode boolean — Enables asynchronous 
+mode. When true, the 
+function does not wait for 
+the motion to finish and 
+returns immediately with 
+the started motion's 
+command_id. 
+opts.start_condition string — move start io trigger. ex)if 
+you want to start, when 
+D_GEN_OUT_0 is high input 
+this param: start_condition: 
+getGeneralDigitalInput(0) 
+== 1 
+arrivedCallback function —  
+Return: number\|void — When opts.async_mode is true, returns the command_id of the started motion 
+immediately. Pass this id to waitForMoveEnd(command_id) to wait until that motion completes. When 
+opts.async_mode is false or omitted, returns nothing and the call blocks until the motion finishes. / 
+<!-- AUTO:END --> 
+기능 
+현재 위치에서 시작해서 하나의 경유점(`pass_pose`)을 지나 목표점(pose)으로 이동하는 외접원 궤적을 
+따라갑니다. 직선 두 동작을 부드럽게 연결하는 곡선 보간 시 많이 사용됩니다. 
+사용 시나리오 
+• 두 직선 모션 사이를 곡선으로 연결 — 코너 부분을 부드럽게 
+• 곡면 표면을 따라가는 곡선 가공 
+• 장애물 회피를 위한 우회 경로 생성 
+세 점(현재·경유·목표)이 일직선상이면 원이 정의되지 않으므로 호출 전에 위치를 확인해야 합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pass_pose pose ✓ — 원호가 지나갈 
+경유점. 
+pose pose ✓ — 목표점(원호의 끝). 
+m_v number  100 최대 선속도 (mm/s). 
+m_a number  1000 최대 가속도 
+=== PDF PAGE 24 ===
+(mm/s² ). 
+s_v number  0 시작 속도 (mm/s). 
+이전 모션과 연결 시 
+사용. 
+e_v number  0 종료 속도 (mm/s). 
+다음 모션과 연결 시 
+사용. 
+opts.radius number  — 블렌딩 반경 (mm). 
+opts.orientation_mode string  'slerp' 자세 보간 방식. 
+opts.motion_name string  — 모션 이름. 
+opts.robot_id number  — 멀티 로봇 환경의 
+로봇 ID. 
+opts.async_mode boolean  false true 시 즉시 
+command_id 반환. 
+opts.start_condition string  — I/O 트리거 조건. 
+arrivedCallback function  — 완료 콜백. 
+리턴값 
+조건 타입 설명 
+opts.async_mode === true number command_id. 
+그 외 void — 
+예제 
+기본 예제 — 단순 원호 
+moveLinear('tcp', [200, -100, 300, 180, 0, 0]); 
+moveArc('tcp', 
+    [300,   0, 300, 180, 0, 0],   // 경유점 
+    [200, 100, 300, 180, 0, 0]    // 목표점 
+); 
+두 직선 사이의 코너 부드럽게 
+moveLinear('tcp', [200, -100, 300, 180, 0, 0], 100, 1000); 
+moveArc('tcp', 
+    [250, -50, 300, 180, 0, 0], 
+    [300,   0, 300, 180, 0, 0], 
+    100, 1000, 
+    100, 100   // s_v, e_v 모두 100 으로 매끄럽게 연결 
+=== PDF PAGE 25 ===
+); 
+moveLinear('tcp', [400, 0, 300, 180, 0, 0], 100, 1000); 
+ 
+2.1.4 moveCircle — 원호/원 이동 (두 경유점) 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: moveCircle(type, pass_pose_1, pass_pose_2, m_v=100, m_a=1000, s_v=0, e_v=0, 
+opts={}, arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+type string — type pose. 'flange' or 'tcp' 
+pass_pose_1 pose — first passing pose. 
+pass_pose_2 pose — second passing pose. 
+m_v number 100 max velocity. (mm/s) 
+m_a number 1000 max acceleration. 
+(mm/s^2) 
+s_v number 0 start velocity. (mm/s). 
+e_v number 0  
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : 
+Calculate radius 
+automatically.) 
+opts.orientation_mode boolean — orientation interpolation 
+mode. 'axis', 'slerp', 'auto'. 
+(In common motion, the 
+default value is 'slerp') 
+opts.motion_name string — Blocking until the motion is 
+completely finished. 
+opts.robot_id number — the ID of the robot to 
+move. 
+opts.async_mode boolean — Enables asynchronous 
+mode. When true, the 
+function does not wait for 
+the motion to finish and 
+returns immediately with 
+the started motion's 
+command_id. 
+opts.start_condition string — move start io trigger. ex)if 
+you want to start, when 
+D_GEN_OUT_0 is high input 
+this param: start_condition: 
+getGeneralDigitalInput(0) 
+== 1 
+arrivedCallback function —  
+Return: number\|void — When opts.async_mode is true, returns the command_id of the started motion 
+immediately. Pass this id to waitForMoveEnd(command_id) to wait until that motion completes. When 
+opts.async_mode is false or omitted, returns nothing and the call blocks until the motion finishes. / 
+<!-- AUTO:END --> 
+=== PDF PAGE 26 ===
+기능 
+현재 위치, 첫 번째 경유점(pass_pose_1), 두 번째 경유점(pass_pose_2)을 지나는 외접원 궤적을 따라 
+이동합니다. 세 점이 정의하는 원의 일부를 그립니다. 
+사용 시나리오 
+• 원형 가공 경로 — 곡선 용접, 곡면 디스펜싱 
+• 회전 동작이 포함된 픽업·플레이싱 — 원호로 부드럽게 도달 
+• 검사 경로 — 곡면 위 일정 간격으로 측정점 통과 
+세 점이 일직선상에 있으면 원이 정의되지 않아 오류가 발생합니다. 또한 매우 작은 원호는 가속도 
+제한에 걸려 속도가 자동 감속될 수 있습니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pass_pose_1 pose ✓ — 원호가 지나갈 첫 
+번째 경유점. 
+pass_pose_2 pose ✓ — 원호가 지나갈 두 
+번째 
+경유점(목표점). 
+m_v number  100 최대 선속도 (mm/s). 
+m_a number  1000 최대 가속도 
+(mm/s² ). 
+s_v number  0 시작 속도 (mm/s). 
+e_v number  0 종료 속도 (mm/s). 
+opts.radius number  — 블렌딩 반경 (mm). 
+opts.orientation_mode string  'slerp' 자세 보간 방식. 
+opts.motion_name string  — 모션 이름. 
+opts.robot_id number  — 멀티 로봇 환경의 
+로봇 ID. 
+opts.async_mode boolean  false true 시 즉시 
+command_id 반환. 
+opts.start_condition string  — I/O 트리거. 
+arrivedCallback function  — 완료 콜백. 
+=== PDF PAGE 27 ===
+리턴값 
+조건 타입 설명 
+opts.async_mode === true number command_id. 
+그 외 void — 
+예제 
+기본 예제 — 반원 그리기 
+moveLinear('tcp', [300, 0, 400, 180, 0, 0]); 
+moveCircle('tcp', 
+    [300, 100, 400, 180, 0, 0], 
+    [300, 200, 400, 180, 0, 0] 
+); 
+비동기 모드 — 원호 이동 중 데이터 수집 
+const cmdId = moveCircle('tcp', 
+    [300, 100, 400, 180, 0, 0], 
+    [300, 200, 400, 180, 0, 0], 
+    50, 500, 0, 0, 
+    { async_mode: true } 
+); 
+ 
+for (let i = 0; i < 10; i++) { 
+    console.log("센서값:", getAnalogInput(0)); 
+    sleep(0.1); 
+} 
+ 
+waitForMoveEnd(cmdId); 
+ 
+2.1.5 moveCircleRepeat — 원호/원 반복 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: moveCircleRepeat(type, pass_pose_1, pass_pose_2, repeat=1, m_v=100, m_a=1000, 
+s_v=0, e_v=0, opts={}, arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+type string — type pose. 'flange' or 'tcp' 
+pass_pose_1 pose — first passing pose. 
+pass_pose_2 pose — second passing pose. 
+repeat number 1 repeat count. 
+m_v number 100 max velocity. (mm/s) 
+=== PDF PAGE 28 ===
+m_a number 1000  
+s_v number 0 start velocity. (mm/s). 
+e_v number 0 end velocity. (mm/s). - max 
+acceleration. (mm/s^2) 
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : 
+Calculate radius 
+automatically.) 
+opts.orientation_mode boolean — orientation interpolation 
+mode. 'axis', 'slerp', 'auto'. 
+(In common motion, the 
+default value is 'slerp') 
+opts.motion_name string — Blocking until the motion is 
+completely finished. 
+opts.robot_id number — the ID of the robot to 
+move. 
+opts.async_mode boolean — Enables asynchronous 
+mode. When true, the 
+function does not wait for 
+the motion to finish and 
+returns immediately with 
+the started motion's 
+command_id. 
+opts.start_condition string — move start io trigger. ex)if 
+you want to start, when 
+D_GEN_OUT_0 is high input 
+this param: start_condition: 
+getGeneralDigitalInput(0) 
+== 1 
+arrivedCallback function —  
+Return: number\|void — When opts.async_mode is true, returns the command_id of the started motion 
+immediately. Pass this id to waitForMoveEnd(command_id) to wait until that motion completes. When 
+opts.async_mode is false or omitted, returns nothing and the call blocks until the motion finishes. / 
+<!-- AUTO:END --> 
+기능 
+moveCircle 을 지정한 횟수만큼 반복 실행합니다. 완전한 원을 그리거나 같은 곡선 경로를 여러 번 도는 
+작업에 사용합니다. 
+사용 시나리오 
+• 완전한 원 그리기 — 한 번 호출로 360°  회전 가공 
+• 곡선 측정/스캔의 반복 
+• 테스트·시연용 반복 모션 
+파라미터 
+=== PDF PAGE 29 ===
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pass_pose_1 pose ✓ — 첫 번째 경유점. 
+pass_pose_2 pose ✓ — 두 번째 경유점. 
+repeat number  1 반복 횟수. 
+m_v number  100 최대 선속도 (mm/s). 
+m_a number  1000 최대 가속도 
+(mm/s² ). 
+s_v number  0 시작 속도 (mm/s). 
+e_v number  0 종료 속도 (mm/s). 
+opts.* —   moveCircle 과 
+동일한 옵션 모두 
+사용 가능. 
+arrivedCallback function  — 완료 콜백. 
+리턴값 
+조건 타입 설명 
+opts.async_mode === true number command_id. 
+그 외 void — 
+예제 
+완전한 원을 3 바퀴 회전 
+moveCircleRepeat('tcp', 
+    [350,   0, 400, 180, 0, 0], 
+    [300,  50, 400, 180, 0, 0], 
+    3, 
+    100, 1000 
+); 
+ 
+2.1.6 moveLinearEx — 확장 직선 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: moveLinearEx(type, pose, direction_pose, radiusForCircular, m_v=100, m_a=1000, 
+s_v=0, e_v=0, opts={}, arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+pose pose — target pose. 
+=== PDF PAGE 30 ===
+direction_pose pose — direction pose about next 
+move. It'll be linear move if 
+passing undefined or null. If 
+not, It'll be circular move. 
+radiusForCircular number — move circular with radius. if 
+direction_pose is undefined 
+or null, radius is ignored. 
+m_v number 100 max velocity. (mm/s). 
+m_a number 1000 max acceleration. 
+(mm/s^2). 
+s_v number 0 start velocity. (mm/s). 
+e_v number 0 end velocity. (mm/s). 
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : 
+Calculate radius 
+automatically.) 
+opts.orientation_mode boolean — orientation interpolation 
+mode. 'axis', 'slerp', 'auto'. 
+(In common motion, the 
+default value is 'slerp') 
+opts.motion_name string — Blocking until the motion is 
+completely finished. 
+arrivedCallback function —  
+<!-- AUTO:END --> 
+기능 
+moveLinear 의 확장 버전. 추가로 다음 모션 방향(`direction_pose`) 과 회전 반경(`radiusForCircular`) 을 
+받아서, 다음 동작이 정의돼 있으면 직선이 끝나는 지점에서 자연스럽게 곡선으로 전환되도록 합니다. 
+direction_pose 를 null/undefined 로 주면 일반 직선 이동과 동일하게 동작합니다. 
+사용 시나리오 
+• 직선과 곡선이 연속되는 복합 경로 — 코너에서 감속 없이 곡선 진입 
+• 연속 가공 경로 사전 정의 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pose pose ✓ — 목표 포즈. 
+direction_pose pose ✓ — 다음 모션 방향 
+포즈. null 이면 일반 
+직선. 
+radiusForCircular number ✓ — 다음 곡선의 반경 
+=== PDF PAGE 31 ===
+(mm). 
+direction_pose 가 
+null 이면 무시. 
+m_v number  100 최대 선속도 (mm/s). 
+m_a number  1000 최대 가속도 
+(mm/s² ). 
+s_v number  0 시작 속도 (mm/s). 
+e_v number  0 종료 속도 (mm/s). 
+opts.radius number  — 블렌딩 반경. 
+opts.orientation_mode string  'slerp' 자세 보간. 
+opts.motion_name string  — 모션 이름. 
+arrivedCallback function  — 완료 콜백. 
+리턴값 
+없음 (블로킹). 
+예제 
+// 직선 후 자연스럽게 50mm 반경 곡선으로 연결 
+moveLinearEx('tcp', 
+    [300, 0, 300, 180, 0, 0],      // 직선 종료점 
+    [400, 100, 300, 180, 0, 0],    // 다음 곡선 방향 
+    50,                            // 곡선 반경 
+    100, 1000 
+); 
+ 
+2.2 모션 제어 
+2.2.1 moveStop — 모션 정지 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: moveStop(stopTime) 
+Param Type Default Description (from JSDoc) 
+stopTime number — =0 - Stop time to stop the 
+robot. : (0 ~ 0.5) sec Time 
+when command velocity 
+becomes 0. Value less than 
+=== PDF PAGE 32 ===
+0.01 : Depending on the 
+current robot speed, the 
+stop time is automatically 
+calculated between 0.1 and 
+0.5 seconds. / 
+<!-- AUTO:END --> 
+기능 
+현재 실행 중인 모션을 정지시킵니다. 즉시 정지가 아니라 지정한 시간 동안 명령 속도를 0 으로 감속하여 
+부드럽게 멈춥니다. 
+사용 시나리오 
+• 외부 이벤트로 인한 긴급 정지 
+• 센서 트리거로 조건부 정지 
+• 사용자 인터럽트 처리 
+파라미터 
+이름 타입 필수 기본값 설명 
+stopTime number  0 정지까지 걸릴 
+시간(초). 범위 0 ~ 
+0.5. 0.01 미만이면 
+현재 속도에 따라 
+0.1~0.5 초 사이에서 
+자동 계산. 
+리턴값 
+없음. 
+예제 
+moveLinear('tcp', [600, 0, 400, 180, 0, 0], 100, 1000, { async_mode: true }); 
+ 
+// 센서가 감지되면 0.3 초 안에 부드럽게 정지 
+while (getGeneralDigitalInput(5) === 0) { 
+    sleep(0.01); 
+} 
+moveStop(0.3); 
+ 
+=== PDF PAGE 33 ===
+2.2.2 moveFlush — 비동기 모션 즉시 전송 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: moveFlush() 
+<!-- AUTO:END --> 
+기능 
+비동기로 큐에 쌓여 있던 모션 명령들을 즉시 전송하여 실행합니다. 일반적으로 async_mode 모션은 큐에 
+모인 후 일정 조건에서 일괄 실행되지만, 이 함수를 호출하면 큐를 비우고 바로 보냅니다. 
+사용 시나리오 
+• 여러 비동기 모션을 연속 입력한 후 즉시 시작 
+• 사용자 트리거에 의한 모션 시작 시점 강제 
+파라미터 
+없음. 
+리턴값 
+없음. 
+예제 
+moveLinear('tcp', [300, 0, 400, 180, 0, 0], 100, 1000, { async_mode: true }); 
+moveLinear('tcp', [400, 0, 400, 180, 0, 0], 100, 1000, { async_mode: true }); 
+moveFlush();   // 큐의 모션을 즉시 전송 
+ 
+2.2.3 waitForMoveEnd — 비동기 모션 완료 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: waitForMoveEnd(command_id) 
+Param Type Default Description (from JSDoc) 
+command_id number — =0 - The ID of the motion 
+command you want to 
+monitor for completion. 
+This value typically 
+=== PDF PAGE 34 ===
+corresponds to the 
+command_id returned from 
+motion functions such as 
+moveJoint(), moveLinear(). 
+/ 
+<!-- AUTO:END --> 
+기능 
+비동기 모드(opts.async_mode: true)로 시작된 모션이 완료될 때까지 대기합니다. 동기 모션은 
+내부적으로 대기가 처리되므로 이 함수를 호출할 필요가 없습니다. 
+사용 시나리오 
+• 비동기 모션 후 동기화 지점에서 대기 
+• 여러 작업 병렬 처리 후 모션 완료 시점에 합류 
+파라미터 
+이름 타입 필수 기본값 설명 
+command_id number  0 대기할 모션의 ID. 
+보통 비동기 move* 
+함수의 반환값을 
+그대로 전달. 
+리턴값 
+없음 (대상 모션 완료 시점에 반환). 
+예제 
+const cmdId = moveJoint([0, 0, 0, 0, 0, 0], 50, 100, { async_mode: true }); 
+ 
+// 모션 중 다른 작업 수행 
+setGeneralDigitalOutput(0, 1); 
+console.log("다른 작업 중..."); 
+ 
+// 모션 완료 대기 
+waitForMoveEnd(cmdId); 
+console.log("모션 완료"); 
+ 
+=== PDF PAGE 35 ===
+2.3 속도·저크 옵션 
+2.3.1 setSpeedFactor — 속도 배율 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setSpeedFactor(speedFactor) 
+Param Type Default Description (from JSDoc) 
+speedFactor number — speed factor (0.01 ~ 1) 
+Return: void — / 
+<!-- AUTO:END --> 
+기능 
+이후 실행되는 모든 모션의 속도에 곱해질 배율(0 ~ 1) 을 설정합니다. 디버깅 시 천천히 동작시키거나, 
+단계별로 속도를 조절할 때 사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+speedFactor number ✓ — 속도 배율. 범위 0.01 
+~ 1. 
+리턴값 
+없음. 
+예제 
+setSpeedFactor(0.3);   // 모든 모션 속도를 30%로 제한 
+moveLinear('tcp', [300, 0, 400, 180, 0, 0], 100, 1000); 
+// 실제로는 30 mm/s 로 이동 
+setSpeedFactor(1.0);   // 정상 속도 복원 
+ 
+2.3.2 setRobotSpeedFactor — 로봇 속도 배율 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setRobotSpeedFactor(speedFactor) 
+=== PDF PAGE 36 ===
+Param Type Default Description (from JSDoc) 
+speedFactor number — ratio 0 ~ 1 
+Return: void — / 
+<!-- AUTO:END --> 
+기능 
+로봇 컨트롤러 레벨에서 속도 배율을 설정합니다. setSpeedFactor 가 모션 명령 레벨에서 적용되는 반면, 
+이 함수는 로봇 전체 동작의 기본 속도에 적용됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+speedFactor number ✓ — 배율. 범위 0 ~ 1. 
+리턴값 
+없음. 
+예제 
+setRobotSpeedFactor(0.5);   // 로봇 전체 속도를 50%로 
+ 
+2.3.3 setJerkPercentage — 저크 비율 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setJerkPercentage(jerkPercentage) 
+Param Type Default Description (from JSDoc) 
+jerkPercentage number — motion jerk percentage. ( 0 
+~ 1 ) 
+<!-- AUTO:END --> 
+기능 
+모션의 저크(jerk, 가속도의 시간 변화율) 비율을 설정합니다. 값이 낮을수록 가속/감속이 부드러워지고, 
+높을수록 응답성이 빨라집니다. 진동 억제가 필요하거나 부드러운 가속이 필요한 작업에 유용합니다. 
+파라미터 
+=== PDF PAGE 37 ===
+이름 타입 필수 기본값 설명 
+jerkPercentage number ✓ — 저크 비율. 범위 0 ~ 
+1. 
+리턴값 
+없음. 
+예제 
+setJerkPercentage(0.3);   // 부드러운 가감속 
+moveLinear('tcp', [400, 0, 300, 180, 0, 0]); 
+ 
+2.3.4 setJerkPercentageReset — 저크 비율 기본값 복원 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setJerkPercentageReset() 
+<!-- AUTO:END --> 
+기능 
+setJerkPercentage 로 변경한 저크 비율을 시스템 기본값으로 되돌립니다. 
+파라미터 
+없음. 
+리턴값 
+없음. 
+예제 
+setJerkPercentage(0.2); 
+moveLinear('tcp', [300, 0, 400, 180, 0, 0]); 
+setJerkPercentageReset();   // 기본값 복원 
+ 
+=== PDF PAGE 38 ===
+2.4 정보 조회 
+2.4.1 getTargetPose — 목표 포즈 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getTargetPose(type) 
+Param Type Default Description (from JSDoc) 
+type string — type pose. 'flange' or 'tcp' / 
+<!-- AUTO:END --> 
+기능 
+현재 진행 중인 모션의 목표 포즈를 반환합니다. 진행 중인 모션이 없으면 현재 포즈를 반환합니다. 모션 
+추적/모니터링이나 디버깅에 사용됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 포즈 기준. 'flange' 
+또는 'tcp'. 
+리턴값 
+타입 설명 
+pose 목표 포즈 [x, y, z, rx, ry, rz]. 
+예제 
+moveLinear('tcp', [400, 0, 300, 180, 0, 0], 100, 1000, { async_mode: true }); 
+sleep(0.2); 
+const target = getTargetPose('tcp'); 
+console.log("목표 포즈:", target); 
+ 
+2.4.2 checkRunnableMotion — 모션 가능 여부 검사 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: checkRunnableMotion(type, startPose, endPose, m_v=100, m_a=1000, 
+moveType='linear', opts={}) 
+=== PDF PAGE 39 ===
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+startPose pose — start pose. - {x:0, y:0, z:0, 
+rx:0, ry:0, rz:0} 
+endPose pose — end pose. - {x:0, y:0, z:0, 
+rx:0, ry:0, rz:0} 
+m_v number 100 max velocity. (mm/s). 
+m_a number 1000 max acceleration. 
+(mm/s^2). 
+moveType string 'linear' move type (linear, arc, 
+circle). default is linear 
+opts number|Object {}  
+opts.midPose pose — mid pose. - {x:0, y:0, z:0, 
+rx:0, ry:0, rz:0}(if your 
+motion is arc or circle) 
+opts.radius number — blend with radius. (0 : 
+Calculate radius 
+automatically.) 
+opts.orientation_mode boolean — orientation interpolation 
+mode. 'axis', 'slerp', 'auto'. 
+(In common motion, the 
+default value is 'slerp') 
+Return: boolean — / 
+<!-- AUTO:END --> 
+기능 
+지정한 시작·종료 포즈와 모션 타입(linear/arc/circle)에 대해 로봇이 실제로 그 경로를 그릴 수 있는지 
+사전 검사합니다. 조인트 한계, 특이점, 가속도 제한 등의 사유로 실행 불가한 경우를 미리 잡아낼 수 
+있습니다. 
+사용 시나리오 
+• 사용자가 입력한 좌표 검증 — 실패할 모션을 미리 차단 
+• 경로 계획 시 후보 경로의 실행 가능성 평가 
+• 자동 생성된 작업 경로의 안전성 검토 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+startPose pose ✓ — 시작 포즈. 
+endPose pose ✓ — 종료 포즈. 
+m_v number  100 최대 선속도 (mm/s). 
+=== PDF PAGE 40 ===
+m_a number  1000 최대 가속도 
+(mm/s² ). 
+moveType string  'linear' 모션 타입. 'linear' / 
+'arc' / 'circle'. 
+opts.midPose pose  — 중간 포즈. 
+moveType 이 'arc' 
+또는 'circle'일 때 
+필요. 
+opts.radius number  — 블렌딩 반경. 
+opts.orientation_mode string  'slerp' 자세 보간 방식. 
+리턴값 
+타입 설명 
+boolean 실행 가능하면 true, 그렇지 않으면 false. 
+예제 
+const start = [300, 0, 400, 180, 0, 0]; 
+const end   = [500, 0, 200, 180, 0, 0]; 
+ 
+if (checkRunnableMotion('tcp', start, end, 100, 1000, 'linear')) { 
+    moveLinear('tcp', start); 
+    moveLinear('tcp', end); 
+} else { 
+    console.log("해당 경로는 실행 불가. moveJoint 로 우회합니다."); 
+    // ... 
+} 
+ 
+2.5 조그·인칭 
+2.5.1 jogInching — 직선 방향 인칭 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: jogInching(frame, direction, velocity, distance) 
+Param Type Default Description (from JSDoc) 
+frame string — reference coordinate. 
+'base' or 'tcp' 
+direction direction — direction x, y, z. Use the 
+'createDirection' function. 
+=== PDF PAGE 41 ===
+Enter the direction vectors 
+of the X, Y, and Z 
+components. For example, 
+if moving along the X axis, 
+enter {x : 1, y : 0, z : 0} 
+Enter {x : 1, y : 1, z : 0} if the 
+Z axis is fixed, moving 
+equally in the X and Y 
+directions. 
+velocity number — robot moving speed 
+[mm/s]. 
+distance number — movement distance in 
+vector direction [mm]. / 
+<!-- AUTO:END --> 
+기능 
+현재 위치에서 지정한 좌표계와 방향 벡터로 지정한 거리만큼 직선 이동합니다. 일반 모션과 달리 짧고 
+정밀한 보정 이동에 사용합니다. 
+사용 시나리오 
+• 티칭 시 미세 위치 조정 
+• 비전 보정 결과를 반영한 미세 이동 
+• 테스트 시 작은 거리씩 확인하며 이동 
+파라미터 
+이름 타입 필수 기본값 설명 
+frame string ✓ — 기준 좌표계. 
+'base'(베이스) 또는 
+'tcp'(공구). 
+direction direction ✓ — 이동 방향 벡터. 
+createDirection(x, y, 
+z)로 생성. 
+velocity number ✓ — 이동 속도 (mm/s). 
+distance number ✓ — 이동 거리 (mm). 
+리턴값 
+없음. 
+예제 
+=== PDF PAGE 42 ===
+// TCP 좌표 기준 +Z 방향으로 5mm 천천히 이동 
+jogInching('tcp', createDirection(0, 0, 1), 10, 5); 
+ 
+2.5.2 jogInchingOrientation — 회전 방향 인칭 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: jogInchingOrientation(frame, direction, velocity, distance) 
+Param Type Default Description (from JSDoc) 
+frame string — reference coordinate. 
+'base' or 'tcp' 
+direction direction — direction x, y, z. Use the 
+'createDirection' function. 
+Enter the direction vectors 
+of the X, Y, and Z 
+components. For example, 
+if moving along the X axis, 
+enter {x : 1, y : 0, z : 0} 
+Enter {x : 1, y : 1, z : 0} if the 
+Z axis is fixed, moving 
+equally in the X and Y 
+directions. 
+velocity number — robot moving speed 
+[degree/s]. 
+distance number — movement distance in 
+vector direction [degree]. / 
+<!-- AUTO:END --> 
+기능 
+TCP 끝 위치는 고정한 채 지정한 좌표계와 회전 축 벡터를 기준으로 지정한 각도만큼 회전시킵니다. 
+사용 시나리오 
+• 공구 자세만 미세 보정 
+• 위치는 유지하고 도구 각도만 조정 
+파라미터 
+이름 타입 필수 기본값 설명 
+frame string ✓ — 기준 좌표계. 'base' 
+또는 'tcp'. 
+direction direction ✓ — 회전축 벡터. 
+=== PDF PAGE 43 ===
+createDirection 으로 
+생성. 
+velocity number ✓ — 회전 속도 
+(degree/s). 
+distance number ✓ — 회전 각도 (degree). 
+리턴값 
+없음. 
+예제 
+// TCP 좌표 기준 +Z 축 둘레로 5° 회전 
+jogInchingOrientation('tcp', createDirection(0, 0, 1), 30, 5);  
+ 
+2.6 녹화 재생 
+2.6.1 getStartJointAngleFromRecordingData — 녹화 시작 조인트 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getStartJointAngleFromRecordingData(interpolateFileName) 
+Param Type Default Description (from JSDoc) 
+interpolateFileName string — interpolate 
+file(fullpath.interpolate) 
+Return: joint — - starting joint. / 
+<!-- AUTO:END --> 
+기능 
+직접 교시 등으로 녹화된 보간 파일(.interpolate)의 첫 조인트 각도를 반환합니다. 재생 전에 해당 시작 
+위치로 이동하기 위해 미리 알아야 할 때 사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+interpolateFileName string ✓ — 보간 파일의 전체 
+경로(.interpolate 
+=== PDF PAGE 44 ===
+확장자 포함). 
+리턴값 
+타입 설명 
+joint 녹화 시작 시점의 6 개 조인트 각도. 
+예제 
+const startJoint = 
+getStartJointAngleFromRecordingData('C:/tgos/recordings/move1.interpolate'); 
+moveJoint(startJoint);   // 재생 시작 위치로 이동 
+playbackRecordingData('C:/tgos/recordings/move1.interpolate');  
+ 
+2.6.2 playbackRecordingData — 녹화 데이터 재생 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: playbackRecordingData(interpolateFileName) 
+Param Type Default Description (from JSDoc) 
+interpolateFileName string — interpolate 
+file(fullpath.interpolate) / 
+<!-- AUTO:END --> 
+기능 
+저장된 녹화 데이터를 재생합니다. 호출 시점의 로봇 위치가 녹화 시작 위치와 일치해야 안전하게 
+재생됩니다. 
+사용 시나리오 
+• 직접 교시한 경로 재생 
+• 시연/데모용 경로 반복 
+파라미터 
+이름 타입 필수 기본값 설명 
+interpolateFileName string ✓ — 보간 파일의 전체 
+경로. 
+=== PDF PAGE 45 ===
+리턴값 
+없음 (재생 완료 시 반환). 
+예제 
+const startJoint = 
+getStartJointAngleFromRecordingData('C:/tgos/recordings/teach.interpolate'); 
+moveJoint(startJoint); 
+playbackRecordingData('C:/tgos/recordings/teach.interpolate');  
+ 
+2.7 추가 동작 (위빙) 
+2.7.1 additionalMoveLinear — 추가 동작 동반 직선 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: additionalMoveLinear(type, pose, m_v=100, m_a=1000, opts={}, arrivedCallback, 
+additional_motions) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+pose pose — target pose. 
+m_v number 100 max velocity. (mm/s). 
+m_a number 1000 max acceleration. (mm/s^2). 
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : Calculate 
+radius automatically.) 
+opts.orientation_mode boolean — orientation interpolation mode. 
+'axis', 'slerp', 'auto'. (In common 
+motion, the default value is 
+'slerp') 
+opts.motion_name string — Blocking until the motion is 
+completely finished. 
+opts.robot_id number — the ID of the robot to move. 
+opts.async_mode boolean — Enables asynchronous mode. 
+When true, the function does not 
+wait for the motion to finish and 
+returns immediately with the 
+started motion's command_id. 
+opts.start_condition string — move start io trigger. ex)if you 
+want to start, when 
+D_GEN_OUT_0 is high input this 
+param: start_condition: 
+getGeneralDigitalInput(0) == 1 
+arrivedCallback function —  
+=== PDF PAGE 46 ===
+additional_motions array — additional_motions.(Array of 
+additional weaving motions) 
+motion object = {move_type, 
+orientation_mode, midPose, 
+endPose}; move_type: 'linear', 
+'arc', 'circle'. orientation_mode: 
+'slerp', 'axis', 'auto'. (In weaving 
+motion, the default value is 
+'auto') midPose: mid position 
+and orientation. (It just for arc, 
+circle type) endPose: end 
+position and orientation. 
+ex)[{move_type:'linear', 
+orientation_mode:'auto', 
+endPose:{500,100,100,90,90,0}}, 
+{move_type:'arc', 
+orientation_mode:'auto', 
+midPose:{500,50,100,90,90,0}, 
+endPose:{500,100,100,90,90,0}}]; 
+Return: number\|void — When opts.async_mode is true, returns the command_id of the started motion 
+immediately. Pass this id to waitForMoveEnd(command_id) to wait until that motion completes. When 
+opts.async_mode is false or omitted, returns nothing and the call blocks until the motion finishes. / 
+<!-- AUTO:END --> 
+기능 
+직선 이동을 수행하면서 추가 동작 시퀀스(`additional_motions`) 를 함께 실행합니다. 주로 용접 
+위빙(weaving) 동작에 사용되며, 직선 경로 위에서 작은 곡선·원호 동작이 중첩되는 형태입니다. 
+사용 시나리오 
+• 용접 위빙 — 직선 경로 위에서 좌우로 흔들며 용접 
+• 곡선 패턴이 중첩된 가공 경로 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pose pose ✓ — 목표 포즈. 
+m_v number  100 최대 선속도 (mm/s). 
+m_a number  1000 최대 가속도 
+(mm/s² ). 
+opts.* —   moveLinear 와 
+동일한 옵션. 
+arrivedCallback function  — 완료 콜백. 
+=== PDF PAGE 47 ===
+additional_motions array  [] 추가 모션 객체 
+배열. 각 객체는 
+{move_type, 
+orientation_mode, 
+midPose, endPose} 
+형태. move_type 은 
+'linear'/'arc'/'circle'. 
+리턴값 
+조건 타입 설명 
+opts.async_mode === true number command_id. 
+그 외 void — 
+예제 
+용접 위빙 — 직선 경로 위에서 좌우로 흔들기 
+const weaving = [ 
+    { move_type: 'linear', orientation_mode: 'auto', 
+      endPose: [500, 30, 100, 90, 90, 0] }, 
+    { move_type: 'linear', orientation_mode: 'auto', 
+      endPose: [500, -30, 100, 90, 90, 0] } 
+]; 
+ 
+additionalMoveLinear('tcp', 
+    [600, 0, 100, 90, 90, 0],   // 직선 종점 
+    50, 500, 
+    {}, 
+    undefined, 
+    weaving 
+); 
+ 
+2.7.2 additionalMoveArc — 추가 동작 동반 원호 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: additionalMoveArc(type, pass_pose, pose, m_v=100, m_a=1000, s_v=0, e_v=0, opts={}, 
+additional_motions, arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+pass_pose pose — passing pose. 
+pose pose — target pose. 
+m_v number 100 max velocity. (mm/s) 
+=== PDF PAGE 48 ===
+m_a number 1000 max acceleration. (mm/s^2) 
+s_v number 0 start velocity. (mm/s). 
+e_v number 0 end velocity. (mm/s). 
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : Calculate 
+radius automatically.) 
+opts.orientation_mode boolean — orientation interpolation mode. 
+'axis', 'slerp', 'auto'. (In common 
+motion, the default value is 
+'slerp') 
+opts.motion_name string — Blocking until the motion is 
+completely finished. 
+opts.robot_id number — the ID of the robot to move. 
+opts.async_mode boolean — Enables asynchronous mode. 
+When true, the function does not 
+wait for the motion to finish and 
+returns immediately with the 
+started motion's command_id. 
+opts.start_condition string — move start io trigger. ex)if you 
+want to start, when 
+D_GEN_OUT_0 is high input this 
+param: start_condition: 
+getGeneralDigitalInput(0) == 1 
+additional_motions array — additional_motions.(Array of 
+additional weaving motions) 
+motion object = {move_type, 
+orientation_mode, midPose, 
+endPose}; move_type: 'linear', 
+'arc', 'circle'. orientation_mode: 
+'slerp', 'axis', 'auto'. (In weaving 
+motion, the default value is 
+'auto') midPose: mid position 
+and orientation. (It just for arc, 
+circle type) endPose: end 
+position and orientation. 
+ex)[{move_type:'linear', 
+orientation_mode:'auto', 
+endPose:{500,100,100,90,90,0}}, 
+{move_type:'arc', 
+orientation_mode:'auto', 
+midPose:{500,50,100,90,90,0}, 
+endPose:{500,100,100,90,90,0}}]; 
+arrivedCallback function —  
+Return: number\|void — When opts.async_mode is true, returns the command_id of the started motion 
+immediately. Pass this id to waitForMoveEnd(command_id) to wait until that motion completes. When 
+opts.async_mode is false or omitted, returns nothing and the call blocks until the motion finishes. / 
+<!-- AUTO:END --> 
+기능 
+moveArc 의 동작 위에 추가 모션 시퀀스를 중첩합니다. 곡선 경로의 위빙 용접 등에 사용됩니다. 
+=== PDF PAGE 49 ===
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pass_pose pose ✓ — 경유점. 
+pose pose ✓ — 목표점. 
+m_v number  100 최대 선속도. 
+m_a number  1000 최대 가속도. 
+s_v number  0 시작 속도. 
+e_v number  0 종료 속도. 
+opts.* —   moveArc 와 동일한 
+옵션. 
+arrivedCallback function  — 완료 콜백. 
+additional_motions array  [] 추가 모션 시퀀스. 
+리턴값 
+조건 타입 설명 
+opts.async_mode === true number command_id. 
+그 외 void — 
+예제 
+const weaving = [ 
+    { move_type: 'arc', orientation_mode: 'auto', 
+      midPose:  [500,  30, 100, 90, 90, 0], 
+      endPose:  [500, -30, 100, 90, 90, 0] } 
+]; 
+ 
+additionalMoveArc('tcp', 
+    [550,  50, 100, 90, 90, 0], 
+    [600,   0, 100, 90, 90, 0], 
+    50, 500, 0, 0, 
+    {}, 
+    undefined, 
+    weaving 
+); 
+ 
+2.7.3 additionalMoveCircle — 추가 동작 동반 원 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+=== PDF PAGE 50 ===
+Signature: additionalMoveCircle(type, pass_pose_1, pass_pose_2, m_v=100, m_a=1000, s_v=0, 
+e_v=0, opts={}, additional_motions, arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+type string — type pose. 'flange' or 'tcp' 
+pass_pose_1 pose — first passing pose. 
+pass_pose_2 pose — second passing pose. 
+m_v number 100 max velocity. (mm/s) 
+m_a number 1000 max acceleration. (mm/s^2) 
+s_v number 0 start velocity. (mm/s). 
+e_v number 0  
+opts number|Object {}  
+opts.radius number — blend with radius. (0 : Calculate 
+radius automatically.) 
+opts.orientation_mode boolean — orientation interpolation mode. 
+'axis', 'slerp', 'auto'. (In common 
+motion, the default value is 
+'slerp') 
+opts.motion_name string — Blocking until the motion is 
+completely finished. 
+opts.robot_id number — the ID of the robot to move. 
+opts.async_mode boolean — Enables asynchronous mode. 
+When true, the function does not 
+wait for the motion to finish and 
+returns immediately with the 
+started motion's command_id. 
+opts.start_condition string — move start io trigger. ex)if you 
+want to start, when 
+D_GEN_OUT_0 is high input this 
+param: start_condition: 
+getGeneralDigitalInput(0) == 1 
+additional_motions array — additional_motions.(Array of 
+additional weaving motions) 
+motion object = {move_type, 
+orientation_mode, midPose, 
+endPose}; move_type: 'linear', 
+'arc', 'circle'. orientation_mode: 
+'slerp', 'axis', 'auto'. (In weaving 
+motion, the default value is 
+'auto') midPose: mid position 
+and orientation. (It just for arc, 
+circle type) endPose: end 
+position and orientation. 
+ex)[{move_type:'linear', 
+orientation_mode:'auto', 
+endPose:{500,100,100,90,90,0}}, 
+{move_type:'arc', 
+orientation_mode:'auto', 
+midPose:{500,50,100,90,90,0}, 
+endPose:{500,100,100,90,90,0}}]; 
+arrivedCallback function —  
+=== PDF PAGE 51 ===
+Return: number\|void — When opts.async_mode is true, returns the command_id of the started motion 
+immediately. Pass this id to waitForMoveEnd(command_id) to wait until that motion completes. When 
+opts.async_mode is false or omitted, returns nothing and the call blocks until the motion finishes. / 
+<!-- AUTO:END --> 
+기능 
+moveCircle 의 동작 위에 추가 모션 시퀀스를 중첩합니다. 원형 경로 위에서의 위빙 용접에 활용됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pass_pose_1 pose ✓ — 첫 번째 경유점. 
+pass_pose_2 pose ✓ — 두 번째 경유점. 
+m_v number  100 최대 선속도. 
+m_a number  1000 최대 가속도. 
+s_v number  0 시작 속도. 
+e_v number  0 종료 속도. 
+opts.* —   moveCircle 과 
+동일한 옵션. 
+arrivedCallback function  — 완료 콜백. 
+additional_motions array  [] 추가 모션 시퀀스. 
+리턴값 
+조건 타입 설명 
+opts.async_mode === true number command_id. 
+그 외 void — 
+예제 
+const weaving = [ 
+    { move_type: 'arc', orientation_mode: 'auto', 
+      midPose:  [350,  20, 400, 180, 0, 0], 
+      endPose:  [400,   0, 400, 180, 0, 0] } 
+]; 
+ 
+additionalMoveCircle('tcp', 
+    [350, 100, 400, 180, 0, 0], 
+    [400,   0, 400, 180, 0, 0], 
+    50, 500, 0, 0, 
+=== PDF PAGE 52 ===
+    {}, 
+    undefined, 
+    weaving 
+); 
+  
+=== PDF PAGE 53 ===
+3 장. I/O API 
+로봇 컨트롤러의 디지털·아날로그 입출력과 도구(Tool) I/O 를 제어하는 API 들입니다. 외부 장치와의 신호 
+교환, 그리퍼·센서· LED 제어 등 작업 자동화의 핵심 인터페이스입니다. 
+I/O 종류 
+구분 위치 신호 
+General 컨트롤러 본체 디지털 입출력, 아날로그 입출력 
+Redundant 컨트롤러 본체 안전 이중화 디지털 입출력 
+Tool 로봇 말단 도구 커넥터 디지털 입출력, 아날로그 입력, 전원 
+Safeguard 컨트롤러 안전 입력 디지털 입력 전용 
+섹션 구성 
+• 3.1 디지털 I/O 기본 (10) — set*DigitalOutput, get*DigitalInput/Output, 
+getSafeguardDigitalInput 
+• 3.2 다중 디지털 I/O (6) — ioData*, setMultipleDigitalOutput, 
+getDecimalFromGeneralDigitalInputArray* 
+• 3.3 아날로그 I/O (6) — set*AnalogInput/Output, get*AnalogInput/Output 
+• 3.4 도구 전원· LED (4) — set/getToolPowerVoltage/Power, set/getToolLedColor 
+ 
+3.1 디지털 I/O 기본 
+3.1.1 setGeneralDigitalOutput — 일반 디지털 출력 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setGeneralDigitalOutput(n, value) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the output. 
+value number — The signal level. (0 or 1) / 
+<!-- AUTO:END --> 
+기능 
+컨트롤러 본체의 일반 디지털 출력 핀의 신호 레벨을 설정합니다. 외부 장치(릴레이, 컨베이어, 
+솔레노이드 등) 제어의 가장 기본적인 함수입니다. 
+=== PDF PAGE 54 ===
+사용 시나리오 
+• 외부 액추에이터 ON/OFF 제어 
+• 작업 단계 신호 송출 — PLC 에 상태 알림 
+• 표시등·부저 제어 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호(id). 
+value number ✓ — 신호 레벨. 0(LOW) 
+또는 1(HIGH). 
+리턴값 
+없음. 
+예제 
+setGeneralDigitalOutput(0, 1);   // 0 번 출력 ON 
+sleep(0.5); 
+setGeneralDigitalOutput(0, 0);   // 0 번 출력 OFF 
+ 
+3.1.2 getGeneralDigitalInput — 일반 디지털 입력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getGeneralDigitalInput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+input. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+컨트롤러 본체의 일반 디지털 입력 핀의 현재 신호 레벨을 반환합니다. 
+파라미터 
+=== PDF PAGE 55 ===
+이름 타입 필수 기본값 설명 
+n number ✓ — 입력 핀 번호(id). 
+리턴값 
+타입 설명 
+number 신호 레벨. 0 또는 1. 
+예제 
+// 0 번 입력이 HIGH 가 될 때까지 대기 
+while (getGeneralDigitalInput(0) === 0) { 
+    sleep(0.01); 
+} 
+ 
+3.1.3 getGeneralDigitalOutput — 일반 디지털 출력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getGeneralDigitalOutput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+output. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+컨트롤러 본체의 일반 디지털 출력 핀의 현재 출력 레벨을 반환합니다. 출력 상태를 확인하거나 토글 
+동작 구현에 사용됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호. 
+리턴값 
+타입 설명 
+number 현재 출력 레벨. 0 또는 1. 
+=== PDF PAGE 56 ===
+예제 
+// 토글 동작 
+const cur = getGeneralDigitalOutput(2); 
+setGeneralDigitalOutput(2, cur === 0 ? 1 : 0); 
+ 
+3.1.4 setRedundantDigitalOutput — 안전 이중화 디지털 출력 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setRedundantDigitalOutput(n, value) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the output. 
+value number — The signal level. (0 or 1) / 
+<!-- AUTO:END --> 
+기능 
+안전 이중화(Redundant) 디지털 출력 채널의 신호 레벨을 설정합니다. 두 개의 출력 채널이 동기화된 
+형태로 동작하여 한 채널이 고장 나도 다른 채널이 같은 신호를 출력합니다. 안전 회로 연결용 신호에 
+사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호. 
+value number ✓ — 신호 레벨. 0 또는 1. 
+리턴값 
+없음. 
+예제 
+setRedundantDigitalOutput(0, 1); 
+ 
+3.1.5 getRedundantDigitalInput — 안전 이중화 디지털 입력 조회 
+=== PDF PAGE 57 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getRedundantDigitalInput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+input. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+안전 이중화(Redundant) 디지털 입력 채널의 현재 신호 레벨을 반환합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 입력 핀 번호. 
+리턴값 
+타입 설명 
+number 신호 레벨. 0 또는 1. 
+예제 
+const safetyOk = getRedundantDigitalInput(0); 
+if (safetyOk === 0) { 
+    halt("안전 입력이 LOW 상태입니다."); 
+} 
+ 
+3.1.6 getRedundantDigitalOutput — 안전 이중화 디지털 출력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getRedundantDigitalOutput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+output. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+=== PDF PAGE 58 ===
+기능 
+안전 이중화 디지털 출력 채널의 현재 출력 레벨을 반환합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호. 
+리턴값 
+타입 설명 
+number 현재 출력 레벨. 0 또는 1. 
+예제 
+console.log("redundant out 0:", getRedundantDigitalOutput(0));  
+ 
+3.1.7 setToolDigitalOutput — 도구 디지털 출력 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolDigitalOutput(n, value) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the output. 
+value number — The signal level. (0 or 1) / 
+<!-- AUTO:END --> 
+기능 
+로봇 말단의 도구 커넥터에 연결된 디지털 출력 핀의 신호 레벨을 설정합니다. 그리퍼 ON/OFF, 진공 제어 
+등 도구 제어에 주로 사용됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호. 
+value number ✓ — 신호 레벨. 0 또는 1. 
+리턴값 
+=== PDF PAGE 59 ===
+없음. 
+예제 
+// 그리퍼 닫기/열기 
+setToolDigitalOutput(0, 1);   // 닫기 
+sleep(0.3); 
+setToolDigitalOutput(0, 0);   // 열기 
+ 
+3.1.8 getToolDigitalInput — 도구 디지털 입력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getToolDigitalInput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+input. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+도구 커넥터의 디지털 입력 핀의 현재 신호 레벨을 반환합니다. 그리퍼 상태 피드백, 도구 부착 센서 등 
+도구 측 신호 확인에 사용됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 입력 핀 번호. 
+리턴값 
+타입 설명 
+number 신호 레벨. 0 또는 1. 
+예제 
+// 그리퍼가 부품을 잡았는지 확인 
+if (getToolDigitalInput(1) === 1) { 
+=== PDF PAGE 60 ===
+    console.log("부품 감지됨"); 
+} 
+ 
+3.1.9 getToolDigitalOutput — 도구 디지털 출력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getToolDigitalOutput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+output. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+도구 커넥터의 디지털 출력 핀의 현재 출력 레벨을 반환합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호. 
+리턴값 
+타입 설명 
+number 현재 출력 레벨. 0 또는 1. 
+예제 
+const gripperState = getToolDigitalOutput(0); 
+ 
+3.1.10 getSafeguardDigitalInput — 안전 입력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getSafeguardDigitalInput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+input. 
+=== PDF PAGE 61 ===
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+안전 입력(Safeguard) 디지털 핀의 현재 신호 레벨을 반환합니다. 안전문, 비상 정지 회로 등 안전 회로 
+신호 확인용입니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 입력 핀 번호. 
+리턴값 
+타입 설명 
+number 신호 레벨. 0 또는 1. 
+예제 
+if (getSafeguardDigitalInput(0) === 0) { 
+    halt("안전문이 열려 있습니다."); 
+} 
+ 
+3.2 다중 디지털 I/O 
+3.2.1 ioDataGDO — 일반 디지털 출력용 IO 데이터 객체 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: ioDataGDO(n, value) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the output. 
+value number — The signal level. (0 or 1) 
+Return: object 
+<!-- AUTO:END --> 
+기능 
+=== PDF PAGE 62 ===
+setMultipleDigitalOutput 에서 사용할 수 있는 일반(General) 디지털 출력 데이터 객체를 생성합니다. 
+여러 핀을 한 번에 설정할 때 입력 배열의 각 요소로 사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호. 
+value number ✓ — 신호 레벨. 0 또는 1. 
+리턴값 
+타입 설명 
+object setMultipleDigitalOutput 에 전달 가능한 IO 데이터 객체. 
+예제 
+const data = ioDataGDO(0, 1);   // 일반 출력 0 번을 1 로 지정한 객체 생성 
+ 
+3.2.2 ioDataRDO — 이중화 디지털 출력용 IO 데이터 객체 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: ioDataRDO(n, value) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the output. 
+value number — The signal level. (0 or 1) 
+Return: object 
+<!-- AUTO:END --> 
+기능 
+setMultipleDigitalOutput 에서 사용할 이중화(Redundant) 디지털 출력 데이터 객체를 생성합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호. 
+value number ✓ — 신호 레벨. 0 또는 1. 
+=== PDF PAGE 63 ===
+리턴값 
+타입 설명 
+object IO 데이터 객체. 
+예제 
+const data = ioDataRDO(2, 0);   // 이중화 출력 2 번을 0 으로 지정 
+ 
+3.2.3 ioDataTDO — 도구 디지털 출력용 IO 데이터 객체 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: ioDataTDO(n, value) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the output. 
+value number — The signal level. (0 or 1) 
+Return: object 
+<!-- AUTO:END --> 
+기능 
+setMultipleDigitalOutput 에서 사용할 도구(Tool) 디지털 출력 데이터 객체를 생성합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 핀 번호. 
+value number ✓ — 신호 레벨. 0 또는 1. 
+리턴값 
+타입 설명 
+object IO 데이터 객체. 
+예제 
+const data = ioDataTDO(1, 1);   // 도구 출력 1 번을 1 로 지정 
+ 
+=== PDF PAGE 64 ===
+3.2.4 setMultipleDigitalOutput — 다중 디지털 출력 일괄 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setMultipleDigitalOutput(ioData) 
+Param Type Default Description (from JSDoc) 
+ioData array — having ioData object 
+returned by ioDataGDO(), 
+ioDataRDO(), ioDataTDO(). 
+<!-- AUTO:END --> 
+기능 
+여러 디지털 출력(General/Redundant/Tool 혼합 가능)을 한 번의 호출로 동시에 설정합니다. 개별 
+set*DigitalOutput 을 여러 번 호출하는 것보다 응답성이 좋고, 동시성이 중요한 신호(예: 안전 회로, 
+동기 인터페이스)에 유용합니다. 
+사용 시나리오 
+• 여러 핀을 정확히 동시에 변경 
+• 상태 전환 시 다수 신호를 묶어서 변경 
+파라미터 
+이름 타입 필수 기본값 설명 
+ioData array ✓ — ioDataGDO/ioDataRDO/ioDataTDO 로 
+만든 객체들의 배열. 
+리턴값 
+없음. 
+예제 
+setMultipleDigitalOutput([ 
+    ioDataGDO(0, 1),   // 일반 0 번 ON 
+    ioDataGDO(1, 0),   // 일반 1 번 OFF 
+    ioDataTDO(0, 1)    // 도구 0 번 ON 
+]); 
+ 
+=== PDF PAGE 65 ===
+3.2.5 getDecimalFromGeneralDigitalInputArray — 디지털 입력 배열을 
+10 진수로 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getDecimalFromGeneralDigitalInputArray() 
+Return: number — - decimal Number. / 
+<!-- AUTO:END --> 
+기능 
+지정한 범위의 일반 디지털 입력 신호들을 2 진수 배열로 보고 10 진수로 변환해서 반환합니다. 외부 
+PLC 가 여러 비트로 보내는 명령 코드를 한 번에 받아들일 때 유용합니다. 
+파라미터 
+함수 내부 정의에 따라 입력 핀 범위가 결정됩니다. 자세한 사용법은 다음 예제를 참고하세요. 
+리턴값 
+타입 설명 
+number 변환된 10 진수 값. 
+예제 
+// 디지털 입력 비트 패턴을 10 진수 명령 코드로 받음 
+const cmd = getDecimalFromGeneralDigitalInputArray(); 
+if (cmd === 5) { 
+    // 5 번 작업 실행 
+} 
+ 
+3.2.6 getDecimalFromGeneralDigitalInputArrayReverse — 역순 10 진 변환 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getDecimalFromGeneralDigitalInputArrayReverse() 
+Return: number — - decimal Number. / 
+<!-- AUTO:END --> 
+=== PDF PAGE 66 ===
+기능 
+getDecimalFromGeneralDigitalInputArray 의 역순 비트 해석 버전. 같은 입력 핀 배열을 MSB/LSB 
+반대로 해석합니다. 외부 장치의 비트 순서가 우리 시스템과 반대일 때 사용합니다. 
+리턴값 
+타입 설명 
+number 변환된 10 진수 값. 
+예제 
+const cmd = getDecimalFromGeneralDigitalInputArrayReverse(); 
+ 
+3.3 아날로그 I/O 
+3.3.1 setGeneralAnalogInput — 일반 아날로그 입력 단위 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setGeneralAnalogInput(n, unit) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the input. 
+unit string — analog unit. 'voltage' or 
+'current'. / 
+<!-- AUTO:END --> 
+기능 
+일반 아날로그 입력 채널의 측정 단위를 전압(Voltage) 또는 전류(Current)로 설정합니다. 입력값 자체를 
+설정하는 것이 아니라 측정 모드를 결정합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 입력 채널 번호. 
+unit string ✓ — 'voltage' 또는 
+'current'. 
+=== PDF PAGE 67 ===
+리턴값 
+없음. 
+예제 
+setGeneralAnalogInput(0, 'voltage');   // 0 번 입력을 전압 모드로 
+const v = getGeneralAnalogInput(0); 
+console.log("측정 전압:", v); 
+ 
+3.3.2 getGeneralAnalogInput — 일반 아날로그 입력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getGeneralAnalogInput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+input. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+일반 아날로그 입력 채널의 현재 측정값을 반환합니다. setGeneralAnalogInput 으로 설정한 
+단위(전압/전류)에 따른 값입니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 입력 채널 번호. 
+리턴값 
+타입 설명 
+number 현재 측정값. 단위는 사전 설정에 따름. 
+예제 
+const value = getGeneralAnalogInput(0); 
+=== PDF PAGE 68 ===
+ 
+3.3.3 setGeneralAnalogOutput — 일반 아날로그 출력 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setGeneralAnalogOutput(n, unit, value) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the output. 
+unit string — analog unit. 'voltage' or 
+'current'. 
+value number — The signal level which 
+matched unit. / 
+<!-- AUTO:END --> 
+기능 
+일반 아날로그 출력 채널에 지정한 단위와 값으로 신호를 출력합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 채널 번호. 
+unit string ✓ — 'voltage' 또는 
+'current'. 
+value number ✓ — 출력 값. 단위에 
+맞게. 
+리턴값 
+없음. 
+예제 
+setGeneralAnalogOutput(0, 'voltage', 5.0);   // 0 번 채널에 5V 출력 
+ 
+3.3.4 getGeneralAnalogOutput — 일반 아날로그 출력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getGeneralAnalogOutput(n) 
+Param Type Default Description (from JSDoc) 
+=== PDF PAGE 69 ===
+n number — The number (id) of the 
+output. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+일반 아날로그 출력 채널의 현재 출력값을 반환합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 출력 채널 번호. 
+리턴값 
+타입 설명 
+number 현재 출력값. 
+예제 
+const v = getGeneralAnalogOutput(0); 
+ 
+3.3.5 setToolAnalogInput — 도구 아날로그 입력 단위 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolAnalogInput(n, unit) 
+Param Type Default Description (from JSDoc) 
+n number — number (id) of the input. 
+unit string — analog unit. 'voltage' or 
+'current'. / 
+<!-- AUTO:END --> 
+기능 
+도구 커넥터의 아날로그 입력 단위를 설정합니다. 도구에는 출력 채널이 없고 입력만 제공됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+=== PDF PAGE 70 ===
+n number ✓ — 입력 채널 번호. 
+unit string ✓ — 'voltage' 또는 
+'current'. 
+리턴값 
+없음. 
+예제 
+setToolAnalogInput(0, 'current'); 
+ 
+3.3.6 getToolAnalogInput — 도구 아날로그 입력 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getToolAnalogInput(n) 
+Param Type Default Description (from JSDoc) 
+n number — The number (id) of the 
+input. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+도구 커넥터의 아날로그 입력 현재값을 반환합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+n number ✓ — 입력 채널 번호. 
+리턴값 
+타입 설명 
+number 현재 측정값. 
+예제 
+const sensorValue = getToolAnalogInput(0); 
+=== PDF PAGE 71 ===
+ 
+3.4 도구 전원· LED 
+3.4.1 setToolPowerVoltage — 도구 전원 전압 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolPowerVoltage(voltage) 
+Param Type Default Description (from JSDoc) 
+voltage number — voltage value. (0, 12, or 24) 
+/ 
+<!-- AUTO:END --> 
+기능 
+도구 커넥터의 공급 전압을 설정합니다. 도구의 동작 전압에 맞춰야 정상 작동하며, 잘못된 전압은 도구 
+손상 위험이 있으니 주의가 필요합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+voltage number ✓ — 공급 전압(V). 
+허용값은 0, 12, 24. 
+리턴값 
+없음. 
+예제 
+setToolPowerVoltage(24);   // 24V 도구 전원 공급 
+ 
+3.4.2 getToolPower — 도구 전원 측정값 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getToolPower(unit) 
+Param Type Default Description (from JSDoc) 
+unit string — power unit. 'voltage' or 
+=== PDF PAGE 72 ===
+'current'. 
+Return: number — - The signal level. / 
+<!-- AUTO:END --> 
+기능 
+현재 도구 커넥터의 전압 또는 전류 측정값을 반환합니다. 도구 정상 동작 여부 확인이나 과전류 감지에 
+사용됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+unit string ✓ — 'voltage' 또는 
+'current'. 
+리턴값 
+타입 설명 
+number 측정값. 
+예제 
+const v = getToolPower('voltage'); 
+const i = getToolPower('current'); 
+console.log(`전압: ${v}V, 전류: ${i}A`); 
+ 
+3.4.3 setToolLedColor — 도구 LED 색상 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolLedColor(red, green, blue) 
+Param Type Default Description (from JSDoc) 
+red number — red right value. (0 ~ 255) 
+green number — green right value. (0 ~ 255) 
+blue number — blue right value. (0 ~ 255) / 
+<!-- AUTO:END --> 
+기능 
+도구 끝의 LED 를 RGB 값으로 설정합니다. 작업 상태 시각화, 사용자 피드백 등에 활용됩니다. 
+=== PDF PAGE 73 ===
+파라미터 
+이름 타입 필수 기본값 설명 
+red number ✓ — 빨강 값. 0 ~ 255. 
+green number ✓ — 초록 값. 0 ~ 255. 
+blue number ✓ — 파랑 값. 0 ~ 255. 
+리턴값 
+없음. 
+예제 
+setToolLedColor(0, 255, 0);   // 초록 — 정상 동작 
+sleep(2); 
+setToolLedColor(255, 0, 0);   // 빨강 — 에러 
+ 
+3.4.4 getToolLedColor — 도구 LED 색상 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getToolLedColor() 
+Return: json — red - red right value. (0 ~ 255) green - green right value. (0 ~ 255) blue - blue right value. (0 ~ 
+255) / 
+<!-- AUTO:END --> 
+기능 
+현재 도구 LED 의 RGB 색상을 반환합니다. 
+파라미터 
+없음. 
+리턴값 
+타입 설명 
+json { red, green, blue } 객체. 각 값은 0~255. 
+=== PDF PAGE 74 ===
+예제 
+const c = getToolLedColor(); 
+console.log(`현재 LED: R=${c.red}, G=${c.green}, B=${c.blue}`); 
+  
+=== PDF PAGE 75 ===
+4 장. 용접 (Welding) API 
+용접 작업에 필요한 위빙(weaving) 모션, 토치 제어, 와이어 송급, 가스 점검, 아크 센싱 관련 API 들입니다. 
+현재 지원되는 용접기는 현대 Hi400i 모델이며 MODBUS 통신으로 연동합니다. 
+`weldingMachineInfo` 공통 파라미터 
+대부분의 토치 제어 함수는 첫 번째 인자로 용접기 정보 객체를 받습니다: 
+const weldingMachineInfo = { 
+    manufacturer: 'hyundai', 
+    model: 'hi400i' 
+}; 
+이 객체로 호출 시 사용할 용접기 모델을 명시하며, 향후 다른 모델 추가 시에도 동일한 인터페이스로 
+동작합니다. 
+섹션 구성 
+• 4.1 위빙 모션 (5) — weavingLinear, weavingArc, weavingCircle, weldingChangeParameter, 
+convertWeldingValue 
+• 4.2 토치 제어 (5) — weldingSettingPrecondition, weldingStartTorch, weldingWaitForStartTorch, 
+weldingEndTorch, weldingWaitForEndTorch 
+• 4.3 스틱 처리 (2) — weldingDetachStick, weldingCheckDetachStick 
+• 4.4 와이어 송급 (4) — weldingInchingStart/Stop, weldingReverseInchingStart/Stop 
+• 4.5 가스 체크·리셋 (4) — weldingGasCheckOn/Off, weldingResetOn/Off 
+• 4.6 아크 센싱 (1) — arcSensingDataSave 
+ 
+4.1 위빙 모션 
+용접 시 토치를 좌우(또는 곡선)로 흔들면서 이동하는 모션들입니다. weavingLinear/Arc/Circle 은 각각 
+`moveLinear`/`moveArc`/`moveCircle`에 위빙 패턴을 중첩한 형태입니다. 
+위빙 공통 옵션 
+세 위빙 함수가 공유하는 파라미터: 
+이름 타입 설명 
+=== PDF PAGE 76 ===
+welding_command_type string 위빙 패턴. 'SINUSOIDAL'(사인파) / 
+'ZIGZAG'(지그재그) / 'ELLIPSE'(타원). 
+left_amplitude number 좌측 진폭 (mm). 범위 0 ~ 10. 
+right_amplitude number 우측 진폭 (mm). 범위 0 ~ 10. 
+frequency number 주파수 (Hz). 범위 0 ~ 5. 
+left_stop_settling_time number 좌측 정지(대기) 시간 (s). 
+right_stop_settling_time number 우측 정지(대기) 시간 (s). 
+mid_stop_settling_time number 중앙 정지 시간 (s). 
+plane_tilt_angle number 평면 기울기 (degree). 
+rise number 사다리꼴 위빙의 상승 비율 (0~1). 
+upper_body_ratio number 사다리꼴 상부 비율 (0~1). 
+fall number 사다리꼴 하강 비율 (0~1). 
+bellow_body_ratio number 사다리꼴 하부 비율 (0~1). 
+opts.orientation_mode string 자세 보간. 위빙에서는 기본 'auto'. 
+opts.arc_sensing_obj object 아크 센싱 파라미터. 
+additional_motions array 추가 모션 시퀀스 배열. 
+ 
+4.1.1 weavingLinear — 직선 위빙 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weavingLinear(type, pose, m_v=10, m_a=20, welding_command_type, left_amplitude, 
+right_amplitude, frequency, left_stop_settling_time, right_stop_settling_time, 
+mid_stop_settling_time, plane_tilt_angle, rise, upper_body_ratio, fall, bellow_body_ratio, 
+positionFix, opts={}, additional_motions, arrivedCallback) 
+Param Type Default Description (from JSDoc) 
+type string — type pose. 'flange' or 'tcp' 
+pose pose — target pose. 
+m_v number 10 max velocity (mm/s) 
+m_a number 20 max acceleration. (mm/s^2). 
+welding_command_type string — weaving type/ 'SINUSOIDAL' or 
+'ZIGZAG' or 'ELLIPSE' 
+left_amplitude number — left amplitude (0~10) 
+right_amplitude number — right amplitude (0~10) 
+frequency number — frequency (0~5) 
+left_stop_settling_time number — left stop time(delay) (s) 
+right_stop_settling_time number — right stop time(delay) (s) 
+mid_stop_settling_time number — mid stop time(delay) (s) 
+plane_tilt_angle number — plane tile angle (degree) 
+rise number — rise ratio.(if you want to set 
+trapezoidal motion, should set 
+this value (0 ~ 1) and ZIGZAG 
+type) 
+=== PDF PAGE 77 ===
+upper_body_ratio number — upper body ratio.(if you want to 
+set trapezoidal motion, should 
+set this value (0 ~ 1) and ZIGZAG 
+type) 
+fall number — fall ratio.(if you want to set 
+trapezoidal motion, should set 
+this value (0 ~ 1) and ZIGZAG 
+type) 
+bellow_body_ratio number — bellow body ratio.(if you want to 
+set trapezoidal motion, should 
+set this value (0 ~ 1) and ZIGZAG 
+type) 
+positionFix boolean — positionFix.(Enable and Disable 
+position fix option) 
+opts string|Object {}  
+opts.orientation_mode string — orientation interpolation mode. 
+'axis', 'slerp', 'auto'. (In weaving 
+motion, the default value is 
+'auto') 
+opts.arc_sensing_obj object — set the arc_sensing parameter 
+arc_sensing obj = {data_source, 
+shift_time, horizontal_switch, 
+horizontal_dead_band, 
+horizontal_ref_period, 
+horizontal_tracking_period, 
+horizontal_total_limit_distance, 
+horizontal_limit_distance, 
+horizontal_weight_factor, 
+vertical_switch, 
+vertical_dead_band, 
+vertical_ref_period, 
+vertical_tracking_period, 
+vertical_total_limit_distance, 
+vertical_limit_distance, 
+vertical_weight_factor} 
+data_source: Specifies the input 
+channel to be used for arc 
+sensing ('ecat_analog_0', 
+'ecat_analog_1', 'tool_analog_0', 
+'tool_analog_1', 'ext_src') 
+shift_time: Time delay applied to 
+synchronize analog signal timing 
+with robot motion. [Positive 
+Number] horizontal_switch: 
+Enables or disables horizontal arc 
+sensing correction. [Boolean] 
+horizontal_dead_band: Ignores 
+small deviations within the 
+horizontal dead band range. 
+[Positive Number] 
+horizontal_ref_period: Reference 
+period for calculating the 
+average pattern at the beginning. 
+[Positive Integer] 
+=== PDF PAGE 78 ===
+horizontal_tracking_periodL: 
+Period after which tracking 
+(correction) starts. [Positive 
+Integer] 
+horizontal_total_limit_distanceL: 
+Maximum allowed total 
+correction distance horizontally. 
+[Positive Number] 
+horizontal_limit_distance: 
+Maximum allowed correction 
+distance per step horizontally. 
+[Positive Number] 
+horizontal_weight_factor: 
+Weight factor used to determine 
+the correction intensity 
+horizontally. [Number] 
+vertical_switch: Enables or 
+disables vertical arc sensing 
+correction. [Boolean] 
+vertical_dead_band: Ignores 
+small deviations within the 
+vertical dead band range. 
+[Positive Number] 
+vertical_ref_period: Reference 
+period for calculating the 
+average pattern at the beginning. 
+[Positive Integer] 
+vertical_tracking_period: Period 
+after which tracking (correction) 
+starts. [Positive Integer] 
+vertical_total_limit_distance: 
+Maximum allowed total 
+correction distance vertically. 
+[Positive Number] 
+vertical_limit_distance: 
+Maximum allowed correction 
+distance per step vertically. 
+[Positive Number] 
+vertical_weight_factor: Weight 
+factor used to determine the 
+correction intensity vertically. 
+[Number] 
+additional_motions array — additional_motions.(Array of 
+additional weaving motions) 
+motion object = {move_type, 
+orientation_mode, midPose, 
+endPose}; move_type: 'linear', 
+'arc', 'circle'. orientation_mode: 
+'slerp', 'axis', 'auto'. (In weaving 
+motion, the default value is 
+'auto') midPose: mid position 
+and orientation. (It just for arc, 
+circle type) endPose: end 
+position and orientation. 
+ex)[{move_type:'linear', 
+=== PDF PAGE 79 ===
+orientation_mode:'auto', 
+endPose:{500,100,100,90,90,0}}, 
+{move_type:'arc', 
+orientation_mode:'auto', 
+midPose:{500,50,100,90,90,0}, 
+endPose:{500,100,100,90,90,0}}]; 
+arrivedCallback funciton —  
+<!-- AUTO:END --> 
+기능 
+목표 포즈까지 직선 경로를 따라가면서 지정한 패턴(사인파/지그재그/타원)으로 토치를 좌우로 흔들며 
+이동합니다. 평면 위 용접의 가장 기본 형태입니다. 
+사용 시나리오 
+• 평면 직선 용접 비드 형성 
+• 얇은 판재 맞대기 용접 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pose pose ✓ — 목표 포즈. 
+m_v number  10 최대 선속도 (mm/s). 
+m_a number  20 최대 가속도 
+(mm/s² ). 
+위빙 공통 옵션 —   상단 표 참고. 
+positionFix boolean  — 위치 고정 옵션 
+활성화 여부. 
+arrivedCallback function  — 완료 콜백. 
+리턴값 
+없음 (블로킹). 
+예제 
+weavingLinear('tcp', 
+    [600, 0, 100, 90, 90, 0], 
+    10, 20, 
+    'SINUSOIDAL', 
+    5, 5,        // left_amplitude, right_amplitude 
+=== PDF PAGE 80 ===
+    2,           // frequency 
+    0, 0, 0,     // settling times 
+    0,           // plane_tilt_angle 
+    0, 0, 0, 0,  // trapezoidal options 
+    false,       // positionFix 
+    {} 
+); 
+ 
+4.1.2 weavingArc — 원호 위빙 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weavingArc(type, pass_pose, pose, m_v=10, m_a=20, welding_command_type, 
+left_amplitude, right_amplitude, frequency, left_stop_settling_time, 
+right_stop_settling_time, mid_stop_settling_time, plane_tilt_angle, rise, upper_body_ratio, 
+fall, bellow_body_ratio, opts={}, additional_motions, arrivedCallback)  
+Param Type Default Description (from JSDoc) 
+type string — type pose. 'flange' or 'tcp' 
+pass_pose pose — first passing pose. 
+pose pose — second passing pose. 
+m_v number 10 max velocity (mm/s) 
+m_a number 20 max acceleration. (mm/s^2). 
+welding_command_type string — weaving type 'SINUSOIDAL' or 
+'ZIGZAG' or 'ELLIPSE' 
+left_amplitude number — left amplitude (0~10) 
+right_amplitude number — right amplitude (0~10) 
+frequency number — frequency (0~5) 
+left_stop_settling_time number — left stop time(delay) (s) 
+right_stop_settling_time number — right stop time(delay) (s) 
+mid_stop_settling_time number — mid stop time(delay) (s) 
+plane_tilt_angle number — plane tile angle (degree) 
+rise number — rise ratio.(if you want to set 
+trapezoidal motion, should set 
+this value (0 ~ 1) and ZIGZAG 
+type) 
+upper_body_ratio number — upper body ratio.(if you want to 
+set trapezoidal motion, should 
+set this value (0 ~ 1) and ZIGZAG 
+type) 
+fall number — fall ratio.(if you want to set 
+trapezoidal motion, should set 
+this value (0 ~ 1) and ZIGZAG 
+type) 
+bellow_body_ratio number — bellow body ratio.(if you want to 
+set trapezoidal motion, should 
+set this value (0 ~ 1) and ZIGZAG 
+type) 
+opts string|Object {}  
+=== PDF PAGE 81 ===
+opts.orientation_mode string — orientation interpolation mode. 
+'axis', 'slerp', 'auto'. (In weaving 
+motion, the default value is 
+'auto') 
+opts.arc_sensing_obj object — set the arc_sensing parameter 
+arc_sensing obj = {data_source, 
+shift_time, horizontal_switch, 
+horizontal_dead_band, 
+horizontal_ref_period, 
+horizontal_tracking_period, 
+horizontal_total_limit_distance, 
+horizontal_limit_distance, 
+horizontal_weight_factor, 
+vertical_switch, 
+vertical_dead_band, 
+vertical_ref_period, 
+vertical_tracking_period, 
+vertical_total_limit_distance, 
+vertical_limit_distance, 
+vertical_weight_factor} 
+data_source: Specifies the input 
+channel to be used for arc 
+sensing ('ecat_analog_0', 
+'ecat_analog_1', 'tool_analog_0', 
+'tool_analog_1', 'ext_src') 
+shift_time: Time delay applied to 
+synchronize analog signal timing 
+with robot motion. [Positive 
+Number] horizontal_switch: 
+Enables or disables horizontal arc 
+sensing correction. [Boolean] 
+horizontal_dead_band: Ignores 
+small deviations within the 
+horizontal dead band range. 
+[Positive Number] 
+horizontal_ref_period: Reference 
+period for calculating the 
+average pattern at the beginning. 
+[Positive Integer] 
+horizontal_tracking_periodL: 
+Period after which tracking 
+(correction) starts. [Positive 
+Integer] 
+horizontal_total_limit_distanceL: 
+Maximum allowed total 
+correction distance horizontally. 
+[Positive Number] 
+horizontal_limit_distance: 
+Maximum allowed correction 
+distance per step horizontally. 
+[Positive Number] 
+horizontal_weight_factor: 
+Weight factor used to determine 
+the correction intensity 
+horizontally. [Number] 
+=== PDF PAGE 82 ===
+vertical_switch: Enables or 
+disables vertical arc sensing 
+correction. [Boolean] 
+vertical_dead_band: Ignores 
+small deviations within the 
+vertical dead band range. 
+[Positive Number] 
+vertical_ref_period: Reference 
+period for calculating the 
+average pattern at the beginning. 
+[Positive Integer] 
+vertical_tracking_period: Period 
+after which tracking (correction) 
+starts. [Positive Integer] 
+vertical_total_limit_distance: 
+Maximum allowed total 
+correction distance vertically. 
+[Positive Number] 
+vertical_limit_distance: 
+Maximum allowed correction 
+distance per step vertically. 
+[Positive Number] 
+vertical_weight_factor: Weight 
+factor used to determine the 
+correction intensity vertically. 
+[Number] 
+additional_motions array — additional_motions.(Array of 
+additional weaving motions) 
+motion object = {move_type, 
+orientation_mode, midPose, 
+endPose}; move_type: 'linear', 
+'arc', 'circle'. orientation_mode: 
+'slerp', 'axis', 'auto'. (In weaving 
+motion, the default value is 
+'auto') midPose: mid position 
+and orientation. (It just for arc, 
+circle type) endPose: end 
+position and orientation. 
+ex)[{move_type:'linear', 
+orientation_mode:'auto', 
+endPose:{500,100,100,90,90,0}}, 
+{move_type:'arc', 
+orientation_mode:'auto', 
+midPose:{500,50,100,90,90,0}, 
+endPose:{500,100,100,90,90,0}}]; 
+arrivedCallback function —  
+<!-- AUTO:END --> 
+기능 
+원호 경로를 따라가면서 위빙합니다. 곡선 비드가 필요한 작업(곡면 맞대기, 코너 라운드)에 사용합니다. 
+파라미터 
+=== PDF PAGE 83 ===
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pass_pose pose ✓ — 경유점. 
+pose pose ✓ — 목표점. 
+m_v number  10 최대 선속도 (mm/s). 
+m_a number  20 최대 가속도 
+(mm/s² ). 
+위빙 공통 옵션 —   4.1 상단 참고. 
+arrivedCallback function  — 완료 콜백. 
+리턴값 
+없음. 
+예제 
+weavingArc('tcp', 
+    [550,  50, 100, 90, 90, 0],   // 경유점 
+    [600,   0, 100, 90, 90, 0],   // 목표점 
+    10, 20, 
+    'ZIGZAG', 
+    5, 5, 2, 
+    0, 0, 0, 0, 
+    0, 0, 0, 0, 
+    {} 
+); 
+ 
+4.1.3 weavingCircle — 원 위빙 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weavingCircle(type, pass_pose1, pass_pose2, m_v=10, m_a=20, welding_command_type, 
+left_amplitude, right_amplitude, frequency, left_stop_settling_time, 
+right_stop_settling_time, mid_stop_settling_time, plane_tilt_angle, rise, upper_body_ratio, 
+fall, bellow_body_ratio, opts={}, additional_motions, arrivedCallback)  
+Param Type Default Description (from JSDoc) 
+type string — type pose. 'flange' or 'tcp' 
+pass_pose1 pose — first passing pose. 
+pass_pose2 pose — second passing pose. 
+m_v number 10 max velocity (mm/s) 
+m_a number 20 max acceleration. (mm/s^2). 
+welding_command_type string — weaving type/ 'SINUSOIDAL' or 
+=== PDF PAGE 84 ===
+'ZIGZAG' or 'ELLIPSE' 
+left_amplitude number — left amplitude (0~10) 
+right_amplitude number — right amplitude (0~10) 
+frequency number — frequency (0~5) 
+left_stop_settling_time number — left stop time(delay) (s) 
+right_stop_settling_time number — right stop time(delay) (s) 
+mid_stop_settling_time number — mid stop time(delay) (s) 
+plane_tilt_angle number — plane tile angle (degree) 
+rise number — rise ratio.(if you want to set 
+trapezoidal motion, should set 
+this value (0 ~ 1) and ZIGZAG 
+type) 
+upper_body_ratio number — upper body ratio.(if you want to 
+set trapezoidal motion, should 
+set this value (0 ~ 1) and ZIGZAG 
+type) 
+fall number — fall ratio.(if you want to set 
+trapezoidal motion, should set 
+this value (0 ~ 1) and ZIGZAG 
+type) 
+bellow_body_ratio number — bellow body ratio.(if you want to 
+set trapezoidal motion, should 
+set this value (0 ~ 1) and ZIGZAG 
+type) 
+opts string|Object {}  
+opts.orientation_mode string — orientation interpolation mode. 
+'axis', 'slerp', 'auto'. (In weaving 
+motion, the default value is 
+'auto') 
+opts.arc_sensing_obj object — set the arc_sensing parameter 
+arc_sensing obj = {data_source, 
+shift_time, horizontal_switch, 
+horizontal_dead_band, 
+horizontal_ref_period, 
+horizontal_tracking_period, 
+horizontal_total_limit_distance, 
+horizontal_limit_distance, 
+horizontal_weight_factor, 
+vertical_switch, 
+vertical_dead_band, 
+vertical_ref_period, 
+vertical_tracking_period, 
+vertical_total_limit_distance, 
+vertical_limit_distance, 
+vertical_weight_factor} 
+data_source: Specifies the input 
+channel to be used for arc 
+sensing ('ecat_analog_0', 
+'ecat_analog_1', 'tool_analog_0', 
+'tool_analog_1', 'ext_src') 
+shift_time: Time delay applied to 
+synchronize analog signal timing 
+with robot motion. [Positive 
+Number] horizontal_switch: 
+=== PDF PAGE 85 ===
+Enables or disables horizontal arc 
+sensing correction. [Boolean] 
+horizontal_dead_band: Ignores 
+small deviations within the 
+horizontal dead band range. 
+[Positive Number] 
+horizontal_ref_period: Reference 
+period for calculating the 
+average pattern at the beginning. 
+[Positive Integer] 
+horizontal_tracking_periodL: 
+Period after which tracking 
+(correction) starts. [Positive 
+Integer] 
+horizontal_total_limit_distanceL: 
+Maximum allowed total 
+correction distance horizontally. 
+[Positive Number] 
+horizontal_limit_distance: 
+Maximum allowed correction 
+distance per step horizontally. 
+[Positive Number] 
+horizontal_weight_factor: 
+Weight factor used to determine 
+the correction intensity 
+horizontally. [Number] 
+vertical_switch: Enables or 
+disables vertical arc sensing 
+correction. [Boolean] 
+vertical_dead_band: Ignores 
+small deviations within the 
+vertical dead band range. 
+[Positive Number] 
+vertical_ref_period: Reference 
+period for calculating the 
+average pattern at the beginning. 
+[Positive Integer] 
+vertical_tracking_period: Period 
+after which tracking (correction) 
+starts. [Positive Integer] 
+vertical_total_limit_distance: 
+Maximum allowed total 
+correction distance vertically. 
+[Positive Number] 
+vertical_limit_distance: 
+Maximum allowed correction 
+distance per step vertically. 
+[Positive Number] 
+vertical_weight_factor: Weight 
+factor used to determine the 
+correction intensity vertically. 
+[Number] 
+additional_motions array — additional_motions.(Array of 
+additional weaving motions) 
+motion object = {move_type, 
+=== PDF PAGE 86 ===
+orientation_mode, midPose, 
+endPose}; move_type: 'linear', 
+'arc', 'circle'. orientation_mode: 
+'slerp', 'axis', 'auto'. (In weaving 
+motion, the default value is 
+'auto') midPose: mid position 
+and orientation. (It just for arc, 
+circle type) endPose: end 
+position and orientation. 
+ex)[{move_type:'linear', 
+orientation_mode:'auto', 
+endPose:{500,100,100,90,90,0}}, 
+{move_type:'arc', 
+orientation_mode:'auto', 
+midPose:{500,50,100,90,90,0}, 
+endPose:{500,100,100,90,90,0}}]; 
+arrivedCallback function —  
+<!-- AUTO:END --> 
+기능 
+원 경로(외접원)를 따라가면서 위빙합니다. 두 개의 경유점이 정의하는 원 위에서 토치를 진동시킵니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pass_pose1 pose ✓ — 첫 번째 경유점. 
+pass_pose2 pose ✓ — 두 번째 경유점. 
+m_v number  10 최대 선속도. 
+m_a number  20 최대 가속도. 
+위빙 공통 옵션 —   4.1 상단 참고. 
+arrivedCallback function  — 완료 콜백. 
+리턴값 
+없음. 
+예제 
+weavingCircle('tcp', 
+    [550, 100, 100, 90, 90, 0], 
+    [600,   0, 100, 90, 90, 0], 
+    10, 20, 
+    'ELLIPSE', 
+    5, 5, 2, 
+=== PDF PAGE 87 ===
+    0, 0, 0, 0, 
+    0, 0, 0, 0, 
+    {} 
+); 
+ 
+4.1.4 weldingChangeParameter — 위빙 파라미터 실시간 변경 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingChangeParameter(parameterType, value) 
+Param Type Default Description (from JSDoc) 
+parameterType string — case 'right_amplitude' 
+(0.1~20) case 
+'left_amplitude' (0.1~20) 
+case 'frequency' (0.1~5) 
+case 
+'left_stop_settling_time' 
+(0~2) case 
+'right_stop_settling_time' 
+(0~2) case 
+'middle_stop_settling_time' 
+(0~2) case 
+'vertical_offset_pos' (-
+50~50) case 
+'horizontal_offset_pos' (-
+50~50) 
+value number — each type's value within 
+specified range 
+<!-- AUTO:END --> 
+기능 
+위빙 모션이 진행되는 도중 일부 파라미터를 변경합니다. 진폭/주파수 등을 모션 중에 동적으로 
+조정해야 하는 경우 사용합니다. 
+사용 시나리오 
+• 용접 도중 가공 조건 적응 — 비드 폭을 점진적으로 조정 
+• 센서 피드백 기반 자동 조절 
+파라미터 
+이름 타입 필수 기본값 설명 
+parameterType string ✓ — 변경할 파라미터 종류. 
+=== PDF PAGE 88 ===
+다음 중 하나: 'amplitude', 
+'right_amplitude', 
+'left_amplitude', 
+'frequency', 
+'left_stop_settling_time', 
+'right_stop_settling_time', 
+'middle_stop_settling_time', 
+'vertical_offset_pos', 
+'horizontal_offset_pos'. 
+value number ✓ — 새 값. 범위는 
+파라미터별로 다름 (예: 
+amplitude 0.1~20, 
+frequency 0.1~5, settling 
+time 0~2, offset -50~50). 
+리턴값 
+없음. 
+예제 
+// 위빙 모션 시작 
+weavingLinear('tcp', [600, 0, 100, 90, 90, 0], 10, 20, 'SINUSOIDAL', 
+    5, 5, 2, 0, 0, 0, 0, 0, 0, 0, 0, false, { async_mode: true }); 
+ 
+// 진행 도중 진폭 변경 
+sleep(1.0); 
+weldingChangeParameter('amplitude', 8); 
+ 
+4.1.5 convertWeldingValue — 용접 파라미터 변환 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: convertWeldingValue(category, value) 
+Param Type Default Description (from JSDoc) 
+category string — Category name (wel_mode, 
+wire_diameter, etc.) 
+value string|number — String value to convert or 
+existing number 
+Return: number — - Corresponding integer value / 
+<!-- AUTO:END --> 
+기능 
+=== PDF PAGE 89 ===
+문자열로 표현된 용접 파라미터 값(예: 'LSM')을 내부에서 사용하는 정수값(예: 0)으로 변환합니다. 
+사용자 친화적인 문자열 입력을 받아서 내부 통신용 값으로 변환할 때 사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+category string ✓ — 카테고리 이름. 예: 
+'wel_mode', 
+'wire_diameter'. 
+value string|number ✓ — 변환할 문자열 또는 
+이미 숫자인 경우 
+그대로 반환. 
+리턴값 
+타입 설명 
+number 변환된 정수값. 
+예제 
+const mode = convertWeldingValue('wel_mode', 'LSM');   // -> 0 
+const dia  = convertWeldingValue('wire_diameter', '1.2mm');   // -> 3 
+ 
+4.2 토치 제어 
+토치 ON/OFF 와 사전 조건 설정을 담당합니다. 일반적인 호출 흐름: 
+1. weldingSettingPrecondition — 용접 조건 설정 
+2. weldingStartTorch — 토치 점화 
+3. weldingWaitForStartTorch — 아크 안정화 대기 
+4. (용접 모션 실행) 
+5. weldingEndTorch — 토치 종료 
+6. weldingWaitForEndTorch — 아크 종료 확인 
+4.2.1 weldingSettingPrecondition — 용접 사전 조건 설정 
+=== PDF PAGE 90 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingSettingPrecondition(weldingMachineInfo, preSettingsObj) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' 
+preSettingsObj object — wel_mode = 0 or "LSM"; // 
+Welding mode - 0:LSM, 1:DCM, 
+2:DPM, 3:PM or string values 
+wire_diameter = 3 or "1.2mm"; // 
+Wire diameter - 0:0.8mm, 
+1:0.9mm, 2:1.0mm, 3:1.2mm, 
+4:1.4mm, 5:1.6mm or string values 
+wire_material = 0 or "FE-Solid"; // 
+Wire material - 0:FE-Solid, 1:FE-
+Cored, 2:STS-Solid, 3:STS-Cored, 
+4:AL-Soft, 5:AL-Hard, 6:CUSI, 
+7:CUMG or string values 
+protection_gas = 0 or "CO2 100%"; 
+// Shielding gas - 0:CO2 100%, 1:Ar 
+80% / CO2 20%, 2:Ar 98% / O2 2%, 
+3:Ar 100% or string values 
+output_method = 1 or "Synergic"; 
+// Welding output command 
+method - 0:Manual, 1:Synergic or 
+string values current = 200 or 
+"200A"; // Welding current - 
+accepts number or string with "A" 
+suffix voltage = 220 or "22V"; // 
+Welding voltage - internal: 
+voltage*10, accepts number or 
+string with "V" suffix 
+synergic_ratio = 50 or "0%"; // 
+Synergic adjustment ratio - 50=0%, 
+0=-5%, 100=+5%, accepts "%" 
+suffix (-5.0% ~ +5.0%) 
+gas_pre_flow = 2 or "20ms"; // 
+Gas pre-flow time - internal: 
+ms/10, accepts number or string 
+with "ms" suffix (0ms ~ 10,000ms) 
+slow_down_ratio = 50 or "0%"; // 
+Slow-down adjustment ratio - 
+50=0%, accepts "%" suffix (-50% ~ 
++50%) hotstart_current = 400 or 
+"400A"; // Hotstart current - 
+accepts number or string with "A" 
+suffix (0A ~ 600A) arc_force = 50 
+or "0%"; // Arc force adjustment 
+ratio - 50=0%, accepts "%" suffix (-
+50% ~ +50%) hotstart_time = 15 or 
+"0ms"; // Hotstart duration - 
+15=0ms, accepts "ms" suffix (-
+=== PDF PAGE 91 ===
+15ms ~ +15ms) spatter_ratio = 50 
+or "0%"; // Low-spatter 
+characteristic adjustment ratio - 
+50=0%, accepts "%" suffix (-50% ~ 
++50%) pm_dpm_peak_current = 
+50 or "0%"; // PM/DPM peak 
+current adjustment ratio - 50=0%, 
+accepts "%" suffix (-50% ~ +50%) 
+dpm_out_freq = 30 or "3Hz"; // 
+DPM output frequency - accepts 
+number or string with "Hz" suffix 
+(0.5Hz ~ 10.0Hz) 
+dpm_high_duty_ratio = 50; // 
+DPM high output duty ratio - 
+direct percentage value (0 ~ 100) 
+dpm_high_amp_ratio = 50; // 
+DPM high amplitude ratio - direct 
+percentage value (0 ~ 50) 
+dpm_low_amp_ratio = 50; // DPM 
+low amplitude ratio - direct 
+percentage value (0 ~ 50) 
+burnback_ratio = 20; // Burnback 
+output adjustment ratio - direct 
+percentage value (0 ~ 100) 
+burnback_time = 50 or "50ms"; // 
+Burnback output duration - 
+accepts number or string with 
+"ms" suffix (0ms ~ 200ms) 
+antistick_ratio = 200; // Anti-stick 
+adjustment ratio - direct 
+percentage value (0 ~ 200) 
+antistick_time = 20 or "20ms"; // 
+Anti-stick duration - accepts 
+number or string with "ms" suffix 
+(0ms ~ 100ms) gas_post_flow = 10 
+or "100ms"; // Gas post-flow time 
+- internal: ms/10, accepts number 
+or string with "ms" suffix (0ms ~ 
+10,000ms) 
+<!-- AUTO:END --> 
+기능 
+용접 시작 전에 용접 모드, 와이어 직경, 보호 가스, 전류·전압 등 모든 용접 파라미터를 한 번에 
+설정합니다. MODBUS 레지스터에 설정값들이 기록되어 용접기에 전달됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+=== PDF PAGE 92 ===
+preSettingsObj object ✓ — 용접 사전 설정 
+객체. 아래 표 참고. 
+`preSettingsObj` 필드 (Hi400i) 
+필드 타입 설명 
+wel_mode number|string 용접 모드. 0/LSM, 1/DCM, 2/DPM, 
+3/PM. 
+wire_diameter number|string 와이어 직경. 0~5 또는 
+'0.8mm'~'1.6mm'. 
+wire_material number|string 와이어 재질. 0~7 또는 'FE-Solid' 등. 
+protection_gas number|string 보호 가스. 0~3 또는 'CO2 100%' 등. 
+output_method number|string 출력 방식. 0/Manual, 1/Synergic. 
+current number 전류 (A). 
+voltage number 전압 (V). 
+synergic_ratio number 시너지 비율 (-5 ~ +5). 
+gas_pre_flow number 가스 선행 시간 (ms). 
+gas_post_flow number 가스 후행 시간 (ms). 
+hotstart_current number 핫스타트 전류 (A). 
+hotstart_time number 핫스타트 시간 (s). 
+arc_force number 아크 포스 (-50 ~ +50). 
+burnback_ratio, burnback_time number 번백 비율·시간. 
+antistick_ratio, antistick_time number 안티스틱 비율·시간. 
+그 외 number DPM/PM 모드용 추가 파라미터. 
+리턴값 
+없음. 
+예제 
+weldingSettingPrecondition( 
+    { manufacturer: 'hyundai', model: 'hi400i' }, 
+    { 
+        wel_mode: 'LSM', 
+        wire_diameter: '1.2mm', 
+        wire_material: 'FE-Solid', 
+        protection_gas: 'Ar 80% / CO2 20%', 
+        output_method: 'Synergic', 
+        current: 200, 
+        voltage: 22, 
+        synergic_ratio: 0, 
+        gas_pre_flow: 200, 
+=== PDF PAGE 93 ===
+        gas_post_flow: 500 
+    } 
+); 
+ 
+4.2.2 weldingStartTorch — 토치 점화 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingStartTorch(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+용접 토치를 점화하여 아크를 발생시킵니다. 호출 후 `weldingWaitForStartTorch`로 아크 안정화를 대기한 
+뒤 위빙·이동 모션을 실행하는 것이 일반적입니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+예제 
+const info = { manufacturer: 'hyundai', model: 'hi400i' }; 
+weldingStartTorch(info); 
+weldingWaitForStartTorch(info); 
+// 용접 모션 
+ 
+4.2.3 weldingWaitForStartTorch — 토치 점화 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+=== PDF PAGE 94 ===
+Signature: weldingWaitForStartTorch(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+토치 점화 명령 후 아크가 안정적으로 형성될 때까지 대기합니다. 안정화 신호를 받기 전에 모션을 
+시작하면 비드가 끊기거나 스파크가 부족할 수 있으므로 점화 직후 반드시 호출하는 것이 권장됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음 (아크 안정화 시 반환). 
+ 
+4.2.4 weldingEndTorch — 토치 종료 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingEndTorch(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+용접 토치를 종료합니다. 와이어 송급과 가스 공급도 함께 멈춥니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+=== PDF PAGE 95 ===
+model }. 
+리턴값 
+없음. 
+예제 
+const info = { manufacturer: 'hyundai', model: 'hi400i' }; 
+weldingEndTorch(info); 
+weldingWaitForEndTorch(info); 
+ 
+4.2.5 weldingWaitForEndTorch — 토치 종료 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingWaitForEndTorch(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+토치 종료 명령 후 아크가 완전히 꺼질 때까지 대기합니다. 가스 후행 시간(post-flow) 등이 완료된 시점에 
+반환합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+ 
+4.3 스틱 처리 
+=== PDF PAGE 96 ===
+용접 중 와이어가 모재에 달라붙는(stick) 상황의 복구용 함수입니다. 
+4.3.1 weldingDetachStick — 스틱 해제 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingDetachStick(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+용접 와이어가 모재에 달라붙은 상태를 해제하기 위해 짧은 역방향 와이어 송급과 통전 차단을 
+수행합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+예제 
+const info = { manufacturer: 'hyundai', model: 'hi400i' }; 
+weldingDetachStick(info); 
+weldingCheckDetachStick(info); 
+ 
+4.3.2 weldingCheckDetachStick — 스틱 해제 확인 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingCheckDetachStick(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+=== PDF PAGE 97 ===
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+weldingDetachStick 호출 후 실제로 와이어가 분리됐는지 확인합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음 (분리 완료 시 반환). 
+ 
+4.4 와이어 송급 (인칭) 
+토치를 점화하지 않은 상태에서 와이어를 전·후진하는 함수들입니다. 와이어 끝단 정리, 시스템 점검에 
+사용됩니다. 
+4.4.1 weldingInchingStart — 정방향 송급 시작 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingInchingStart(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+용접 와이어를 정방향(앞으로)으로 인칭(천천히 송급)합니다. 토치는 점화하지 않습니다. 
+파라미터 
+=== PDF PAGE 98 ===
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+예제 
+const info = { manufacturer: 'hyundai', model: 'hi400i' }; 
+weldingInchingStart(info); 
+sleep(2); 
+weldingInchingStop(info); 
+ 
+4.4.2 weldingInchingStop — 정방향 송급 정지 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingInchingStop(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+정방향 인칭을 중지합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+ 
+=== PDF PAGE 99 ===
+4.4.3 weldingReverseInchingStart — 역방향 송급 시작 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingReverseInchingStart(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+용접 와이어를 역방향(뒤로)으로 인칭합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+예제 
+const info = { manufacturer: 'hyundai', model: 'hi400i' }; 
+weldingReverseInchingStart(info); 
+sleep(1); 
+weldingReverseInchingStop(info); 
+ 
+4.4.4 weldingReverseInchingStop — 역방향 송급 정지 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingReverseInchingStop(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+=== PDF PAGE 100 ===
+기능 
+역방향 인칭을 중지합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+ 
+4.5 가스 체크·리셋 
+용접기 진단·복구용 함수들입니다. 
+4.5.1 weldingGasCheckOn — 가스 체크 ON 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingGasCheckOn(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+가스 공급 라인에 가스를 흘려보내 누설/막힘 등을 점검합니다. 토치는 점화하지 않으며 가스만 
+흐릅니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+=== PDF PAGE 101 ===
+리턴값 
+없음. 
+예제 
+const info = { manufacturer: 'hyundai', model: 'hi400i' }; 
+weldingGasCheckOn(info); 
+sleep(3);   // 3 초간 가스 체크 
+weldingGasCheckOff(info); 
+ 
+4.5.2 weldingGasCheckOff — 가스 체크 OFF 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingGasCheckOff(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+가스 체크를 중지합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+ 
+4.5.3 weldingResetOn — 용접기 리셋 ON 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+=== PDF PAGE 102 ===
+Signature: weldingResetOn(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+용접기의 에러 상태를 리셋합니다. 알람·페일 상태 해제 후 다시 작업을 시작할 때 사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+예제 
+const info = { manufacturer: 'hyundai', model: 'hi400i' }; 
+weldingResetOn(info); 
+sleep(0.5); 
+weldingResetOff(info); 
+ 
+4.5.4 weldingResetOff — 용접기 리셋 OFF 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: weldingResetOff(weldingMachineInfo) 
+Param Type Default Description (from JSDoc) 
+weldingMachineInfo object — weldingMachineInfo.manufacturer 
+= "hyundai" 
+weldingMachineInfo.model = 
+'hi400i' / 
+<!-- AUTO:END --> 
+기능 
+=== PDF PAGE 103 ===
+리셋 신호를 해제합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+weldingMachineInfo object ✓ — { manufacturer, 
+model }. 
+리턴값 
+없음. 
+ 
+4.6 아크 센싱 
+4.6.1 arcSensingDataSave — 아크 센싱 데이터 저장 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: arcSensingDataSave() 
+<!-- AUTO:END --> 
+기능 
+용접 중 수집된 아크 센싱 데이터를 파일로 저장합니다. 후처리 분석이나 품질 검증에 사용됩니다. 
+파라미터 
+없음. 
+리턴값 
+없음. 
+예제 
+// 위빙 + 아크 센싱 수행 후 
+arcSensingDataSave(); 
+  
+=== PDF PAGE 104 ===
+5 장. 좌표/포즈 변환 (Convert) API 
+조인트 각도와 포즈(직교 좌표) 사이의 변환, 포즈 간 연산(덧셈/뺄셈/거리), 좌표계 생성 등 기하 계산 
+함수들입니다. 작업 좌표 계산, 비전 보정, 패턴 생성 등 다양한 응용에서 사용됩니다. 
+섹션 구성 
+• 5.1 순기구학·역기구학 (4) — convertJointToPose, convertPoseToJoint, convertPoseToAllJoint, 
+convertPoseToJointFromPosture 
+• 5.2 포즈 연산 (5) — pointsDist, poseAdd, poseSub, poseTrans, poseInverse 
+• 5.3 좌표계 (1) — getCoordinate 
+ 
+5.1 순기구학·역기구학 
+5.1.1 convertJointToPose — 조인트 → 포즈 변환 (순기구학) 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: convertJointToPose(type, joint) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+joint joint — joint angles. 
+Return: pose — / 
+<!-- AUTO:END --> 
+기능 
+6 개의 조인트 각도로부터 도구(TCP) 또는 플랜지의 공간 포즈를 계산합니다. 순기구학(forward 
+kinematics) 연산입니다. 
+사용 시나리오 
+• 현재 조인트 상태에서 도구가 어디에 있는지 확인 
+• 시뮬레이션·예측 계산 
+파라미터 
+=== PDF PAGE 105 ===
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+joint joint ✓ — 조인트 각도 배열 
+[j1, j2, j3, j4, j5, j6] 
+(degree). 
+리턴값 
+타입 설명 
+pose 해당 조인트에서의 포즈 [x, y, z, rx, ry, rz]. 
+예제 
+const tcpPose = convertJointToPose('tcp', [0, -30, 90, 0, 90, 0]); 
+console.log("TCP 위치:", tcpPose); 
+ 
+5.1.2 convertPoseToJoint — 포즈 → 조인트 변환 (역기구학, 단일 해) 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: convertPoseToJoint(type, pose, nearJoint) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+pose pose — pose. 
+nearJoint joint — near joint(optional). 
+Return: joint — / 
+<!-- AUTO:END --> 
+기능 
+목표 포즈에 도달하기 위한 조인트 각도 하나를 계산합니다. 6 축 로봇은 같은 포즈에 대해 최대 8 개의 
+조인트 해가 존재하는데, 이 함수는 그중 `nearJoint`에 가장 가까운 해를 반환합니다. 
+사용 시나리오 
+• 목표 포즈로 가기 위한 조인트 계산 — 현재 자세에 가까운 해 선택 
+• 점프 모션 회피 — 직전 조인트와 가까운 해를 골라 부드러운 이동 
+파라미터 
+=== PDF PAGE 106 ===
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pose pose ✓ — 목표 포즈. 
+nearJoint joint  — 기준 조인트(가까운 
+해를 고르기 위한 
+참조). 생략 시 현재 
+조인트가 사용됨. 
+리턴값 
+타입 설명 
+joint 조인트 각도 배열. 해가 없으면 null 배열. 
+예제 
+const targetPose = [400, 0, 300, 180, 0, 0]; 
+const joint = convertPoseToJoint('tcp', targetPose); 
+moveJoint(joint); 
+ 
+5.1.3 convertPoseToAllJoint — 포즈 → 모든 조인트 해 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: convertPoseToAllJoint(type, pose) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+pose pose — pose. 
+Return: array\|joint — Returns 8 arrays of joint. If there is no solution, the joint value is returned as a null 
+array. [index : 0] front / above / flip [index : 1] front / above / nonflip [index : 2] front / below / flip [index : 3] 
+front / below / nonflip [index : 4] rear / above / flip [index : 5] rear / above / nonflip [index : 6] rear / below / 
+flip [index : 7] rear / below / nonflip ex) [ [null,null,null,null,null,null], [0,0,0,0,0,0], [0,0,0,0,0,0], [0,0,0,0,0,0], 
+[0,0,0,0,0,0], [0,0,0,0,0,0], [0,0,0,0,0,0], [0,0,0,0,0,0] ] / 
+<!-- AUTO:END --> 
+기능 
+목표 포즈에 도달 가능한 8 개의 조인트 해를 모두 반환합니다. 각 인덱스가 의미하는 자세 조합: 
+index 자세 조합 
+0 front / above / flip 
+1 front / above / nonflip 
+=== PDF PAGE 107 ===
+2 front / below / flip 
+3 front / below / nonflip 
+4 rear / above / flip 
+5 rear / above / nonflip 
+6 rear / below / flip 
+7 rear / below / nonflip 
+해가 없는 자세 조합은 null 로 채워집니다. 
+사용 시나리오 
+• 모든 가능한 자세를 검토 후 최적 선택 
+• 특이점 회피 — 다양한 자세 후보 비교 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pose pose ✓ — 목표 포즈. 
+리턴값 
+타입 설명 
+array of joint 8 개 자세에 대한 조인트 배열. 각 요소는 joint 배열 
+또는 null. 
+예제 
+const allJoints = convertPoseToAllJoint('tcp', [400, 0, 300, 180, 0, 0]); 
+allJoints.forEach((j, i) => { 
+    if (j !== null) { 
+        console.log(`자세 ${i}:`, j); 
+    } 
+}); 
+ 
+5.1.4 convertPoseToJointFromPosture — 특정 자세로 역기구학 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: convertPoseToJointFromPosture(type, pose, posture) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+=== PDF PAGE 108 ===
+pose pose — pose. 
+posture number — robot solution type ( 0 ~ 7 ) 
+0 : front / above / flip 1 : 
+front / above / nonflip 2 : 
+front / below / flip 3 : front 
+/ below / nonflip 4 : rear / 
+above / flip 5 : rear / above 
+/ nonflip 6 : rear / below / 
+flip 7 : rear / below / 
+nonflip 
+Return: joint — If there is no solution, the joint value is returned as a null array. ex) [null,null,null,null,null,null] 
+/ 
+<!-- AUTO:END --> 
+기능 
+convertPoseToAllJoint 의 8 개 해 중에서 지정한 자세 인덱스에 해당하는 조인트 해 하나만 반환합니다. 
+사용 시나리오 
+• 항상 같은 자세 조합으로 유지하고 싶을 때 
+• 자세 변화 없이 위치만 이동 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pose pose ✓ — 목표 포즈. 
+posture number ✓ — 자세 인덱스 0~7. 표 
+참고. 
+리턴값 
+타입 설명 
+joint 조인트 각도 배열. 해가 없으면 null 배열. 
+예제 
+// 자세 1 (front/above/nonflip)으로만 도달 
+const joint = convertPoseToJointFromPosture('tcp', [400, 0, 300, 180, 0, 0], 1); 
+if (joint !== null) moveJoint(joint); 
+ 
+=== PDF PAGE 109 ===
+5.2 포즈 연산 
+5.2.1 pointsDist — 두 포즈 사이의 거리 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: pointsDist(pose1, pose2) 
+Param Type Default Description (from JSDoc) 
+pose1 pose — From pose. 
+pose2 pose — To pose. 
+Return: Number — - Distance between the two tool positions (without considering rotations) / 
+<!-- AUTO:END --> 
+기능 
+두 포즈의 위치(`x, y, z`) 사이 직선 거리를 계산합니다. 회전 성분은 고려하지 않습니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+pose1 pose ✓ — 시작 포즈. 
+pose2 pose ✓ — 끝 포즈. 
+리턴값 
+타입 설명 
+number 두 도구 위치 사이의 거리 (mm). 
+예제 
+const d = pointsDist( 
+    [100, 0, 200, 0, 0, 0], 
+    [400, 0, 200, 0, 0, 0] 
+); 
+console.log("거리:", d, "mm");   // -> 300 
+ 
+5.2.2 poseAdd — 포즈 덧셈 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+=== PDF PAGE 110 ===
+Signature: poseAdd(pose1, pose2) 
+Param Type Default Description (from JSDoc) 
+pose1 pose — First pose 
+pose2 pose — Second pose 
+Return: pose — - Sum of position parts and product of rotation parts (pose) / 
+<!-- AUTO:END --> 
+기능 
+두 포즈를 합칩니다. 위치 성분은 더하고, 회전 성분은 곱셈(회전 누적)합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+pose1 pose ✓ — 첫 번째 포즈. 
+pose2 pose ✓ — 두 번째 포즈. 
+리턴값 
+타입 설명 
+pose 위치 합 + 회전 곱 결과 포즈. 
+예제 
+const a = [100, 0, 0, 0, 0, 0]; 
+const b = [50, 0, 0, 0, 0, 30]; 
+const c = poseAdd(a, b); 
+console.log(c);   // 위치 [150, 0, 0], 회전 0+0+30 
+ 
+5.2.3 poseSub — 포즈 뺄셈 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: poseSub(poseFrom, poseTo) 
+Param Type Default Description (from JSDoc) 
+poseFrom pose — From pose 
+poseTo pose — To pose 
+Return: pose — - Subtraction of position parts and product of rotation parts (pose) / 
+<!-- AUTO:END --> 
+=== PDF PAGE 111 ===
+기능 
+poseFrom 에서 poseTo 까지의 상대 포즈를 계산합니다. 위치는 뺄셈, 회전은 역곱 적용입니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+poseFrom pose ✓ — 기준 포즈. 
+poseTo pose ✓ — 대상 포즈. 
+리턴값 
+타입 설명 
+pose 상대 포즈. 
+예제 
+const from = [200, 100, 300, 0, 0, 0]; 
+const to   = [400, 100, 300, 0, 0, 0]; 
+const rel  = poseSub(from, to); 
+console.log(rel);   // 위치 [200, 0, 0], 회전 없음 
+ 
+5.2.4 poseTrans — 포즈 변환 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: poseTrans(standPose, relativePose) 
+Param Type Default Description (from JSDoc) 
+standPose pose — standard coordinate pose. 
+relativePose pose — relative pose from standard 
+coordinate pose. 
+Return: pose — - Sum of position parts and product of rotation parts (pose) / 
+<!-- AUTO:END --> 
+기능 
+standPose 를 기준 좌표계로 보고 relativePose 를 그 좌표계에 대한 상대 위치로 해석해서, 절대 
+좌표(base 기준)의 포즈로 변환합니다. 작업 좌표계나 비전 보정 결과를 적용할 때 핵심적으로 사용되는 
+함수입니다. 
+=== PDF PAGE 112 ===
+사용 시나리오 
+• 워크 좌표계 위 점을 베이스 좌표계로 변환 
+• 비전이 작업 좌표계에서 알려준 위치를 로봇 좌표로 변환 
+• 패턴 자동 생성 — 한 기준점에 대한 상대 좌표들을 회전·이동시켜 배치 
+파라미터 
+이름 타입 필수 기본값 설명 
+standPose pose ✓ — 기준 좌표 포즈. 
+relativePose pose ✓ — 기준 좌표에 대한 
+상대 포즈. 
+리턴값 
+타입 설명 
+pose 절대 좌표로 변환된 포즈. 
+예제 
+// 워크 좌표계 (workOrigin) 위에서 (50, 50) 떨어진 픽업 위치를 베이스 좌표로 변환 
+const workOrigin = [300, 200, 100, 0, 0, 45];   // 45 도 회전된 워크 좌표 
+const relative   = [50, 50, 0, 0, 0, 0]; 
+const absolute   = poseTrans(workOrigin, relative); 
+moveLinear('tcp', absolute); 
+ 
+5.2.5 poseInverse — 역포즈 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: poseInverse(poseFrom) 
+Param Type Default Description (from JSDoc) 
+poseFrom pose — From pose 
+Return: pose — - Inverse of a pose / 
+<!-- AUTO:END --> 
+기능 
+포즈의 역변환을 반환합니다. poseInverse(A) * A = identity 관계가 성립합니다. 
+=== PDF PAGE 113 ===
+사용 시나리오 
+• 좌표계 역변환 — 베이스 → 워크 좌표 변환의 역방향 
+• 상대 좌표 계산 시 보조 
+파라미터 
+이름 타입 필수 기본값 설명 
+poseFrom pose ✓ — 역변환할 포즈. 
+리턴값 
+타입 설명 
+pose 역포즈. 
+예제 
+const work = [300, 200, 100, 0, 0, 45]; 
+const inv  = poseInverse(work); 
+// 베이스 좌표의 점 P 를 워크 좌표로:  worksP = poseTrans(inv, P) 
+ 
+5.3 좌표계 
+5.3.1 getCoordinate — 3 점으로 좌표계 생성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCoordinate(standPose, secondPose, thirdPose) 
+Param Type Default Description (from JSDoc) 
+standPose pose — The 1st pose. It's standard 
+pose. 
+secondPose pose — The 2nd pose. Y-Axis look at 
+this pose. 
+thirdPose pose — The 3rd pose. 
+Return: pose — - Position of result is same to 1st position. Rotation of result is the coordinates of the plane 
+created by three points. (pose) / 
+<!-- AUTO:END --> 
+기능 
+=== PDF PAGE 114 ===
+3 개의 측정 점으로부터 좌표계를 정의합니다. 결과 포즈는: 
+• 위치: 첫 번째 점과 동일 
+• 회전: X 축은 첫 번째 점 → 세 번째 점 방향, Y 축은 첫 번째 → 두 번째 점이 정의하는 평면 방향 
+3 점 좌표계 정의는 워크 좌표계 설정의 표준적인 방법입니다. 
+사용 시나리오 
+• 워크 좌표계 자동 등록 
+• 비전 보정에서 캘리브레이션 좌표 결정 
+파라미터 
+이름 타입 필수 기본값 설명 
+standPose pose ✓ — 1 번 점. 결과 
+좌표계의 원점. 
+secondPose pose ✓ — 2 번 점. Y 축 방향 
+결정. 
+thirdPose pose ✓ — 3 번 점. X 축 방향 
+결정. 
+리턴값 
+타입 설명 
+pose 생성된 좌표계 포즈. 
+예제 
+// 작업판 위 3 점을 측정한 후 워크 좌표계 생성 
+const p1 = [300, 200, 100, 0, 0, 0]; 
+const p2 = [300, 400, 100, 0, 0, 0]; 
+const p3 = [500, 200, 100, 0, 0, 0]; 
+const workCoord = getCoordinate(p1, p2, p3); 
+ 
+// 이 좌표계 기준으로 작업 점 정의 
+const point = poseTrans(workCoord, [50, 50, 0, 0, 0, 0]); 
+moveLinear('tcp', point); 
+  
+=== PDF PAGE 115 ===
+6 장. RS485 시리얼 통신 API 
+로봇 도구 커넥터를 통한 RS485/RS422 시리얼 통신을 제어합니다. 그리퍼·센서·외부 PLC 등 시리얼 
+인터페이스를 가진 도구와의 통신에 사용됩니다. 표준 모드 외에 Modbus RTU / Modbus ASCII 프로토콜도 
+지원합니다. 
+일반적 사용 흐름 
+1. robotToolIoRs485Set — 통신 파라미터 설정 (baudrate, 프레임, 프로토콜 등) 
+2. robotToolIoRs485TxDataSet 또는 ...ModbusRtuRead/Write — 데이터 송신 
+3. robotToolIoRs485RxDataGet — 수신 데이터 조회 
+4. 필요 시 robotToolIoRs485StatusGet/...ControlGet/...ControlCmd 로 상태 모니터링·제어 
+섹션 구성 
+• 6.1 설정·상태 조회 (4) — set, setupGet, statusGet, controlGet 
+• 6.2 송수신 제어 (4) — controlCmd, txDataSet, txDataGet, rxDataGet 
+• 6.3 Modbus RTU (2) — modbusRtuRead, modbusRtuWrite 
+ 
+6.1 설정·상태 조회 
+6.1.1 robotToolIoRs485Set — RS485 통신 파라미터 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485Set(robotId, serialInterface, baudrate, dataFrame, protocol, 
+txContinuousEnable, txScanRate) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. 
+serialInterface string — RS485 serial interface 
+configuration value. 
+(Options: 'UNDEFINED', 
+'RS422', 'RS422_120OHM', 
+'RS485', 'RS485_120OHM') 
+baudrate string — RS485 baudrate setting. 
+(Options: 'UNDEFINED', 
+'BAUDRATE_1200', 
+'BAUDRATE_2400', 
+'BAUDRATE_4800', 
+=== PDF PAGE 116 ===
+'BAUDRATE_9600', 
+'BAUDRATE_19200', 
+'BAUDRATE_38400', 
+'BAUDRATE_57600', 
+'BAUDRATE_115200', 
+'BAUDRATE_230400', 
+'BAUDRATE_460800', 
+'BAUDRATE_921600', 
+'BAUDRATE_1000000') 
+dataFrame string — RS485 data frame 
+configuration. (Options: 
+'UNDEFINED', 'FRAME_7E1', 
+'FRAME_7O1', 
+'FRAME_8N1', 
+'FRAME_8E1', 
+'FRAME_8O1', 
+'FRAME_7E2', 
+'FRAME_7O2', 
+'FRAME_8N2', 
+'FRAME_8E2', 
+'FRAME_8O2') 
+protocol string — RS485 communication 
+protocol setting. (Options: 
+'UNDEFINED', 'STANDARD', 
+'MODBUS_RTU', 
+'MODBUS_ASCII') 
+txContinuousEnable boolean — RS485 transmission 
+continuous enable flag. 
+txScanRate number — RS485 transmission scan 
+rate value. / 
+<!-- AUTO:END --> 
+기능 
+RS485/RS422 통신의 기본 파라미터들을 설정합니다. 인터페이스 종류, 보율(baudrate), 데이터 프레임 
+형식, 프로토콜 모드, 송신 모드 등을 한 번에 지정합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+serialInterface string ✓ — 시리얼 인터페이스. 
+'UNDEFINED', 
+'RS422', 
+'RS422_120OHM', 
+'RS485', 
+'RS485_120OHM' 중 
+하나. 
+baudrate string ✓ — 보율. 
+=== PDF PAGE 117 ===
+'BAUDRATE_1200', 
+'BAUDRATE_2400', ..., 
+'BAUDRATE_115200' 
+등. 
+dataFrame string ✓ — 데이터 프레임. 예: 
+'FRAME_8N1', 
+'FRAME_7E1'. 
+protocol string ✓ — 프로토콜. 
+'STANDARD', 
+'MODBUS_RTU', 
+'MODBUS_ASCII'. 
+txContinuousEnable boolean ✓ — 연속 송신 활성화 
+여부. 
+txScanRate number ✓ — 송신 스캔 주기. 
+리턴값 
+없음. 
+예제 
+robotToolIoRs485Set( 
+    1,                  // robotId 
+    'RS485',            // serial interface 
+    'BAUDRATE_9600',    // baudrate 
+    'FRAME_8N1',        // data frame 
+    'MODBUS_RTU',       // protocol 
+    false,              // continuous tx disabled 
+    100                 // scan rate 
+); 
+ 
+6.1.2 robotToolIoRs485SetupGet — 통신 설정 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485SetupGet(robotId) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. / 
+<!-- AUTO:END --> 
+기능 
+현재 설정된 RS485 통신 파라미터를 반환합니다. 
+=== PDF PAGE 118 ===
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+리턴값 
+현재 설정 객체. setupGet 결과를 확인해 set 에 사용할 값과 일치하는지 검증할 수 있음. 
+예제 
+const setup = robotToolIoRs485SetupGet(1); 
+console.log("현재 설정:", setup); 
+ 
+6.1.3 robotToolIoRs485StatusGet — 통신 상태 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485StatusGet(robotId) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. / 
+<!-- AUTO:END --> 
+기능 
+RS485 통신의 현재 상태(연결 여부, 송수신 카운트, 에러 상태 등)를 반환합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+리턴값 
+상태 객체. 
+예제 
+const status = robotToolIoRs485StatusGet(1); 
+ 
+=== PDF PAGE 119 ===
+6.1.4 robotToolIoRs485ControlGet — 제어 플래그 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485ControlGet(robotId) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. / 
+<!-- AUTO:END --> 
+기능 
+RS485 제어 플래그(송신 요청, 수신 인정 등)의 현재 상태를 반환합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+리턴값 
+제어 플래그 객체. 
+예제 
+const ctrl = robotToolIoRs485ControlGet(1); 
+ 
+6.2 송수신 제어 
+6.2.1 robotToolIoRs485ControlCmd — 통신 제어 명령 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485ControlCmd(robotId, cmdRequest) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. 
+cmdRequest string — RS485 control command. 
+(Options: 'UNDEFINED', 
+'TX_REQUEST', 'RX_ACCEPTED', 
+'RX_INIT_REQUEST', 
+'TX_CONTINUOUS_ON', 
+'TX_CONTINUOUS_OFF', 
+'TX_SCAN_RATE_REQUEST_ON', 
+=== PDF PAGE 120 ===
+'TX_SCAN_RATE_REQUEST_OFF', 
+'RX_PAUSE_ON', 
+'RX_PAUSE_OFF') / 
+<!-- AUTO:END --> 
+기능 
+RS485 통신 상태를 제어하는 명령을 전송합니다. 송신 시작, 수신 인정, 수신 초기화 등의 제어 코드를 
+보낼 때 사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+cmdRequest string ✓ — 명령 종류. 
+'TX_REQUEST', 
+'RX_ACCEPTED', 
+'RX_INIT_REQUEST', 
+'TX_COMPLETED', ... 
+등. 
+리턴값 
+없음. 
+예제 
+robotToolIoRs485ControlCmd(1, 'TX_REQUEST'); 
+ 
+6.2.2 robotToolIoRs485TxDataSet — 송신 버퍼 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485TxDataSet(robotId, txData) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. 
+txData array — Data to transmit (max 64 
+bytes). / 
+<!-- AUTO:END --> 
+기능 
+RS485 로 송신할 데이터를 송신 버퍼에 채웁니다. 최대 64 바이트입니다. 
+=== PDF PAGE 121 ===
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+txData array ✓ — 송신할 바이트 배열. 
+최대 64 바이트. 
+리턴값 
+없음. 
+예제 
+// 가스 밸브 열기 명령(예시) 
+robotToolIoRs485TxDataSet(1, [0x01, 0x06, 0x00, 0x10, 0x00, 0x01]); 
+robotToolIoRs485ControlCmd(1, 'TX_REQUEST'); 
+ 
+6.2.3 robotToolIoRs485TxDataGet — 송신 버퍼 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485TxDataGet(robotId, bufferSize) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. 
+bufferSize number — Size of buffer to receive 
+data (max 64 bytes). / 
+<!-- AUTO:END --> 
+기능 
+현재 송신 버퍼에 들어 있는 데이터를 조회합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+bufferSize number ✓ — 받을 버퍼 크기. 
+최대 64 바이트. 
+리턴값 
+=== PDF PAGE 122 ===
+송신 버퍼 바이트 배열. 
+예제 
+const tx = robotToolIoRs485TxDataGet(1, 64); 
+ 
+6.2.4 robotToolIoRs485RxDataGet — 수신 데이터 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485RxDataGet(robotId, bufferSize) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. 
+bufferSize number — Size of buffer to receive 
+data (max 64 bytes). / 
+<!-- AUTO:END --> 
+기능 
+RS485 로 수신된 데이터를 반환합니다. 일반 모드와 Modbus 모드 모두에서 사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+bufferSize number ✓ — 받을 버퍼 크기. 
+최대 64 바이트. 
+리턴값 
+수신 데이터 바이트 배열. 
+예제 
+robotToolIoRs485TxDataSet(1, [0x01, 0x03, 0x00, 0x00, 0x00, 0x02]); 
+robotToolIoRs485ControlCmd(1, 'TX_REQUEST'); 
+sleep(0.1); 
+const rx = robotToolIoRs485RxDataGet(1, 64); 
+console.log("응답:", rx); 
+ 
+=== PDF PAGE 123 ===
+6.3 Modbus RTU 
+표준 송수신 외에 Modbus RTU 프로토콜의 read/write 작업을 직접 명령할 수 있는 헬퍼들입니다. CRC 
+계산 등 프레임 처리는 내부에서 자동 처리됩니다. 
+6.3.1 robotToolIoRs485ModbusRtuRead — Modbus RTU 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485ModbusRtuRead(robotId, slaveAddress, funcCode, startAddress, 
+numberOfData, bufferSize) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. 
+slaveAddress number — Modbus slave address. 
+funcCode number — Modbus function code. 
+startAddress number — Starting address for the 
+read. 
+numberOfData number — Number of data units to 
+read. 
+bufferSize number — Expected response size in 
+bytes (max 64). / 
+<!-- AUTO:END --> 
+기능 
+지정한 Modbus 슬레이브에서 데이터를 읽습니다. robotToolIoRs485Set 에서 프로토콜을 
+'MODBUS_RTU'로 설정한 후 사용해야 합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+slaveAddress number ✓ — Modbus 슬레이브 
+주소(1 ~ 247). 
+funcCode number ✓ — Modbus 함수 코드. 
+예: 3(Holding register 
+read), 4(Input 
+register read). 
+startAddress number ✓ — 시작 레지스터 주소. 
+numberOfData number ✓ — 읽을 데이터 개수. 
+bufferSize number ✓ — 응답 크기(바이트). 
+최대 64. 
+=== PDF PAGE 124 ===
+리턴값 
+응답 데이터 배열. 
+예제 
+// Slave 1, Function 3(holding register read), 주소 0 부터 2 개 
+const data = robotToolIoRs485ModbusRtuRead(1, 1, 3, 0, 2, 8); 
+console.log("읽은 값:", data); 
+ 
+6.3.2 robotToolIoRs485ModbusRtuWrite — Modbus RTU 쓰기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: robotToolIoRs485ModbusRtuWrite(robotId, slaveAddress, funcCode, startAddress, 
+numberOfData, txData) 
+Param Type Default Description (from JSDoc) 
+robotId number — Robot ID. 
+slaveAddress number — Modbus slave address. 
+funcCode number — Modbus function code. 
+startAddress number — Starting address for the 
+write. 
+numberOfData number — Number of data units to 
+write. 
+txData array — Data buffer to write (max 
+64 bytes). / 
+<!-- AUTO:END --> 
+기능 
+지정한 Modbus 슬레이브에 데이터를 씁니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+robotId number ✓ — 로봇 ID. 
+slaveAddress number ✓ — 슬레이브 주소. 
+funcCode number ✓ — 함수 코드. 예: 
+6(single register 
+write), 16(multiple 
+register write). 
+startAddress number ✓ — 시작 주소. 
+=== PDF PAGE 125 ===
+numberOfData number ✓ — 쓸 데이터 개수. 
+txData array ✓ — 쓸 데이터 배열. 
+최대 64 바이트. 
+리턴값 
+없음. 
+예제 
+// Slave 1, Function 6(single register write), 주소 0x10 에 값 0x0001 쓰기 
+robotToolIoRs485ModbusRtuWrite(1, 1, 6, 0x10, 1, [0x00, 0x01]);  
+  
+=== PDF PAGE 126 ===
+7 장. 공구 중심점 (TCP) API 
+로봇 말단에 부착된 도구의 기하·물리 정보를 정의하는 API 들입니다. 도구의 위치(TCP), 무게중심, 
+페이로드, 충돌 검사용 경계 형상(Bounding Volume) 등을 설정합니다. 
+이 함수들은 모션 명령이 아니라 시스템 사전 설정에 해당합니다. 한 번 설정하면 이후 모든 모션 
+계산(역기구학, 자세 보간, 충돌 검사 등)에 영향을 줍니다. 
+> 주의: 이 챕터의 "TCP"는 네트워크의 TCP/IP 가 아니라 Tool Center Point(공구 중심점)입니다. 
+섹션 구성 
+• 7.1 TCP 정의 (3) — updateActivatedTCP, setToolCenterPoint, getToolCenterPoint 
+• 7.2 페이로드·무게중심 (3) — setPayload, getPayload, getToolCenterOfMass 
+• 7.3 충돌 경계 형상 (4) — setToolBoundingBox, setToolBoundingSphere, setToolBoundingCylinder, 
+setToolBoundingCone 
+ 
+7.1 TCP 정의 
+7.1.1 updateActivatedTCP — 활성 TCP 변경 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: updateActivatedTCP(tcpName) 
+Param Type Default Description (from JSDoc) 
+tcpName string — 세팅한 tcp name / 
+<!-- AUTO:END --> 
+기능 
+미리 등록해 둔 여러 TCP 프로파일 중에서 현재 활성화된 TCP 를 변경합니다. 작업 중에 그리퍼를 
+바꾸거나 도구를 교체했을 때 사용합니다. 
+사용 시나리오 
+• 다중 도구 시스템 — 그리퍼/용접 토치 등을 교체하며 작업 
+• 도구 교환기 사용 시 자동 전환 
+=== PDF PAGE 127 ===
+파라미터 
+이름 타입 필수 기본값 설명 
+tcpName string ✓ — 사전에 등록된 TCP 
+프로파일 이름. 
+리턴값 
+없음. 
+예제 
+updateActivatedTCP('gripper_A'); 
+moveLinear('tcp', [400, 0, 300, 180, 0, 0]);   // gripper_A 기준으로 이동 
+ 
+updateActivatedTCP('welding_torch'); 
+moveLinear('tcp', [400, 0, 300, 180, 0, 0]);   // welding_torch 기준으로 이동 
+ 
+7.1.2 setToolCenterPoint — TCP 위치 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolCenterPoint(pose) 
+Param Type Default Description (from JSDoc) 
+pose pose — robot tool pose. / 
+<!-- AUTO:END --> 
+기능 
+플랜지 기준으로 TCP 의 위치(오프셋)와 방향을 직접 설정합니다. 새 도구 부착 후 또는 캘리브레이션 
+결과 적용 시 사용합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+pose pose ✓ — 플랜지 기준 도구 
+포즈 [x, y, z, rx, ry, 
+rz]. 
+리턴값 
+=== PDF PAGE 128 ===
+없음. 
+예제 
+// 플랜지 z+150mm 에 도구가 부착되어 있고 회전 없음 
+setToolCenterPoint([0, 0, 150, 0, 0, 0]); 
+ 
+7.1.3 getToolCenterPoint — TCP 위치 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getToolCenterPoint() 
+Return: pose — / 
+<!-- AUTO:END --> 
+기능 
+현재 활성화된 TCP 의 플랜지 기준 포즈를 반환합니다. 
+파라미터 
+없음. 
+리턴값 
+타입 설명 
+pose 플랜지 기준 TCP 포즈. 
+예제 
+const tcpOffset = getToolCenterPoint(); 
+console.log("현재 TCP:", tcpOffset); 
+ 
+7.2 페이로드·무게중심 
+7.2.1 setPayload — 페이로드 설정 
+=== PDF PAGE 129 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setPayload(payload, center) 
+Param Type Default Description (from JSDoc) 
+payload number — robot payload. (kg) 
+center json — center of mass. {x: 0, y: 0, 
+z:0} (mm) / 
+<!-- AUTO:END --> 
+기능 
+도구와 그리퍼가 든 부품의 총 무게와 무게중심을 설정합니다. 페이로드를 정확히 설정해야 충돌 감지, 
+직접 교시, 모션 추정 등이 안정적으로 동작합니다. 
+사용 시나리오 
+• 그리퍼가 부품을 잡았을 때 — 부품 무게를 추가 
+• 부품을 놓은 후 — 다시 도구만의 무게로 복원 
+파라미터 
+이름 타입 필수 기본값 설명 
+payload number ✓ — 페이로드 무게 (kg). 
+center json  활성 TCP 중심 무게중심 위치 {x, y, 
+z} (mm). 생략 시 
+현재 활성 TCP 의 
+중심을 사용. 
+리턴값 
+없음. 
+예제 
+// 그리퍼 자체 무게 1.5kg 
+setPayload(1.5); 
+ 
+// 부품을 잡은 후 (도구+부품 합쳐 3.2kg, 중심 변경) 
+setPayload(3.2, { x: 0, y: 0, z: 50 }); 
+ 
+=== PDF PAGE 130 ===
+7.2.2 getPayload — 페이로드 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getPayload() 
+<!-- AUTO:END --> 
+기능 
+현재 설정된 페이로드 무게(kg)를 반환합니다. 
+파라미터 
+없음. 
+리턴값 
+타입 설명 
+number 페이로드 무게 (kg). 
+예제 
+console.log("현재 페이로드:", getPayload(), "kg"); 
+ 
+7.2.3 getToolCenterOfMass — 도구 무게중심 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getToolCenterOfMass() 
+Return: json — x - Tool Center Of Mass X, unit: [mm] y - Tool Center Of Mass Y, unit: [mm] z - Tool Center Of 
+Mass Z, unit: [mm] / 
+<!-- AUTO:END --> 
+기능 
+현재 활성 TCP 의 무게중심 위치를 반환합니다. 
+파라미터 
+없음. 
+=== PDF PAGE 131 ===
+리턴값 
+타입 설명 
+json { x, y, z } 무게중심 좌표 (mm). 
+예제 
+const com = getToolCenterOfMass(); 
+console.log(`무게중심: (${com.x}, ${com.y}, ${com.z})`); 
+ 
+7.3 충돌 경계 형상 
+도구의 외형을 단순한 기하 형상(박스/구/원기둥/원뿔)으로 근사하여 충돌 검사 시 사용할 경계를 
+정의합니다. 도구의 실제 형상에 가장 가까운 형상을 선택하여 설정해야 안전합니다. 
+여러 형상을 한 도구에 함께 등록할 수도 있고, 도구마다 가장 적합한 한 가지를 골라 사용해도 됩니다. 
+7.3.1 setToolBoundingBox — 박스형 경계 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolBoundingBox(pointList) 
+Param Type Default Description (from JSDoc) 
+pointList array — Eight points (based on the 
+Tcp coordinate system) 
+point = {x:0, y:0, z:0} / 
+<!-- AUTO:END --> 
+기능 
+도구의 충돌 경계를 8 개 꼭짓점이 정의하는 박스로 설정합니다. 직육면체 형태의 도구(고정형 그리퍼, 
+사각 케이스 등)에 적합합니다. 
+   pt2 ------- pt3 
+   /|          /| 
+  / |         / | 
+ pt1 ------- pt4 
+  | pt6 ------|- pt7 
+  | /         | / 
+  |/          |/ 
+ pt5 ------- pt8 
+=== PDF PAGE 132 ===
+파라미터 
+이름 타입 필수 기본값 설명 
+pointList array ✓ — 8 개 꼭짓점 배열. 각 
+점은 {x, y, z} 객체. 
+TCP 좌표계 기준. 
+리턴값 
+없음. 
+예제 
+// 폭 80mm, 깊이 60mm, 높이 100mm 박스 
+setToolBoundingBox([ 
+    { x: -40, y: -30, z:   0 }, 
+    { x:  40, y: -30, z:   0 }, 
+    { x:  40, y:  30, z:   0 }, 
+    { x: -40, y:  30, z:   0 }, 
+    { x: -40, y: -30, z: 100 }, 
+    { x:  40, y: -30, z: 100 }, 
+    { x:  40, y:  30, z: 100 }, 
+    { x: -40, y:  30, z: 100 } 
+]); 
+ 
+7.3.2 setToolBoundingSphere — 구형 경계 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolBoundingSphere(center, radius) 
+Param Type Default Description (from JSDoc) 
+center point — The center of bounding 
+sphere. ( based on tcp. ) 
+radius number — The radius of bounding 
+sphere. / 
+<!-- AUTO:END --> 
+기능 
+도구의 충돌 경계를 구로 설정합니다. 구형 그리퍼나 컴팩트한 도구를 단순화할 때 유용합니다. 
+파라미터 
+=== PDF PAGE 133 ===
+이름 타입 필수 기본값 설명 
+center point ✓ — 구 중심 좌표 {x, y, z} 
+(TCP 기준). 
+radius number ✓ — 반경 (mm). 
+리턴값 
+없음. 
+예제 
+setToolBoundingSphere({ x: 0, y: 0, z: 50 }, 40); 
+ 
+7.3.3 setToolBoundingCylinder — 원기둥형 경계 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolBoundingCylinder(center, normal, height, radius) 
+Param Type Default Description (from JSDoc) 
+center point — The center of bounding 
+cylinder. ( based on tcp. ) 
+normal point — The direction of bounding 
+cylinder. ( based on tcp. ) 
+height number — The height of bounding 
+cylinder. 
+radius number — The radius of bounding 
+cylinder. / 
+<!-- AUTO:END --> 
+기능 
+도구의 충돌 경계를 원기둥으로 설정합니다. 봉형 도구, 디스펜싱 노즐 등에 적합합니다. 
+()##################################()----┐ 
+(  )                                (  )   (radius) 
+(    )              *(center)       (    )--┘ 
+(  )                                (  ) 
+()##################################() 
+       |-------- height --------| 
+파라미터 
+이름 타입 필수 기본값 설명 
+=== PDF PAGE 134 ===
+center point ✓ — 중심 좌표 {x, y, z} 
+(TCP 기준). 
+normal point ✓ — 원기둥 축 방향 단위 
+벡터 {x, y, z}. 
+height number ✓ — 높이 (mm). 
+radius number ✓ — 반경 (mm). 
+리턴값 
+없음. 
+예제 
+// 도구 z 축 방향으로 길이 200mm, 반경 15mm 봉 
+setToolBoundingCylinder( 
+    { x: 0, y: 0, z: 100 }, 
+    { x: 0, y: 0, z: 1 }, 
+    200, 
+    15 
+); 
+ 
+7.3.4 setToolBoundingCone — 원뿔형 경계 설정 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setToolBoundingCone(center, normal, height, radius) 
+Param Type Default Description (from JSDoc) 
+center point — The center of bounding 
+cylinder. ( based on tcp. ) 
+normal point — The direction of bounding 
+cylinder. ( based on tcp. ) 
+height number — The height of bounding 
+cylinder. 
+radius number — The radius of bounding 
+cylinder. / 
+<!-- AUTO:END --> 
+기능 
+도구의 충돌 경계를 원뿔로 설정합니다. 용접 토치, 송곳형 노즐 등 끝이 좁아지는 도구에 적합합니다. 
+파라미터 
+=== PDF PAGE 135 ===
+이름 타입 필수 기본값 설명 
+center point ✓ — 베이스(밑면) 중심 
+{x, y, z} (TCP 기준). 
+normal point ✓ — 축 방향 단위 벡터. 
+height number ✓ — 높이 (mm). 
+radius number ✓ — 베이스 반경 (mm). 
+리턴값 
+없음. 
+예제 
+// 베이스 반경 20mm, 높이 80mm 원뿔 
+setToolBoundingCone( 
+    { x: 0, y: 0, z:  50 }, 
+    { x: 0, y: 0, z:   1 }, 
+    80, 
+    20 
+); 
+  
+=== PDF PAGE 136 ===
+8 장. 컨베이어 (Conveyor) API 
+컨베이어와 연동하여 로봇이 흐름을 추종하거나 동기 작업을 수행할 때 사용하는 API 입니다. 컨베이어 
+인코더 신호를 받아 작업물의 이동량을 보정하면서 모션을 수행할 수 있습니다. 
+일반적 사용 흐름 
+1. conveyorEncoderEnable — 인코더 활성화 (한 번) 
+2. conveyorStart — 컨베이어 추종 모드 시작 (트리거 조건과 함께) 
+3. (로봇이 컨베이어 흐름을 추종하며 작업) 
+4. conveyorStop — 추종 종료 
+ 
+8.1 conveyorEncoderEnable — 인코더 활성화 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: conveyorEncoderEnable(encoder_type, encoder_resolution, step_size, channel)  
+Param Type Default Description (from JSDoc) 
+encoder_type string — Encoder type. 
+'QUADRATURE', 'COUNT' 
+encoder_resolution number — Count value corresponding 
+to one rotation. 
+step_size number — Distance corresponding to 
+on rotation. (mm) 
+channel number — Channel to receive encoder 
+signal ( 0 or 1 ) / 
+<!-- AUTO:END --> 
+기능 
+컨베이어 인코더 신호 수신을 활성화합니다. 인코더 타입(쿼드러처/카운트), 해상도, 한 회전당 이동 
+거리를 설정합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+encoder_type string ✓ — 인코더 타입. 
+'QUADRATURE' 또는 
+=== PDF PAGE 137 ===
+'COUNT'. 
+encoder_resolution number ✓ — 한 회전당 카운트 
+값. 
+step_size number ✓ — 한 회전당 컨베이어 
+이동 거리 (mm). 
+channel number ✓ — 신호 입력 채널. 0 
+또는 1. 
+리턴값 
+없음. 
+예제 
+// 쿼드러처 인코더, 1 회전 1024 카운트, 100mm 이동 
+conveyorEncoderEnable('QUADRATURE', 1024, 100, 0); 
+ 
+8.2 conveyorEncoderDisable — 인코더 비활성화 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: conveyorEncoderDisable() 
+<!-- AUTO:END --> 
+기능 
+컨베이어 인코더 수신을 중지합니다. 
+파라미터 
+없음. 
+리턴값 
+없음. 
+예제 
+conveyorEncoderDisable(); 
+=== PDF PAGE 138 ===
+ 
+8.3 conveyorStart — 컨베이어 추종 시작 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: conveyorStart(direction, speed, acceleration, startCondition, offset)  
+Param Type Default Description (from JSDoc) 
+direction pose — conveyor direction. 
+speed number — speed (mm/s). 
+acceleration number — acceleration (mm/s). 
+startCondition number — conveyor start io trigger. 
+offset number — =0 - move offset(mm) 
+before start conveyor. / 
+<!-- AUTO:END --> 
+기능 
+지정한 조건이 만족되면 컨베이어 추종 모드로 진입하여 로봇이 컨베이어 흐름과 동기화된 상태로 
+동작합니다. 
+사용 시나리오 
+• 컨베이어 위 부품 픽업 — 흐르는 물건을 정확히 잡기 
+• 동기 작업 — 라벨링/검사/디스펜싱 
+• 트리거 입력으로 시작 — 센서가 부품 감지 시 추종 시작 
+파라미터 
+이름 타입 필수 기본값 설명 
+direction pose ✓ — 컨베이어 진행 방향 
+포즈 (단위 벡터 + 
+회전). 
+speed number ✓ — 컨베이어 속도 
+(mm/s). 
+acceleration number ✓ — 가속도 (mm/s² ). 
+startCondition number ✓ — 컨베이어 추종 시작 
+I/O 트리거. 
+offset number  0 추종 시작 전 이동할 
+오프셋 거리 (mm). 
+=== PDF PAGE 139 ===
+리턴값 
+없음. 
+예제 
+// I/O 0 번 입력이 HIGH 가 되면 +X 방향 50mm/s 로 추종 시작 
+conveyorStart( 
+    [1, 0, 0, 0, 0, 0],            // +X 방향 
+    50, 200, 
+    getGeneralDigitalInput(0) == 1, 
+    20                              // 20mm 이동 후 추종 시작 
+); 
+ 
+8.4 conveyorStop — 컨베이어 추종 정지 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: conveyorStop(stopTime) 
+Param Type Default Description (from JSDoc) 
+stopTime number — =0 - Stop time to stop the 
+robot. : (0 ~ 0.5) sec Time 
+when command velocity 
+becomes 0. Value less than 
+0.01 : Depending on the 
+current robot speed, the 
+stop time is automatically 
+calculated between 0.1 and 
+0.5 seconds. / 
+<!-- AUTO:END --> 
+기능 
+컨베이어 추종 모드를 종료합니다. 동작은 `moveStop`과 동일합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+stopTime number  0 정지까지 걸릴 시간 
+(s). 범위 0~0.5. 0.01 
+미만이면 자동 계산. 
+=== PDF PAGE 140 ===
+리턴값 
+없음. 
+예제 
+conveyorStop(0.3); 
+ 
+8.5 conveyorCalculateEncoderOffset — 인코더 시작점 오프셋 
+계산 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: conveyorCalculateEncoderOffset() 
+<!-- AUTO:END --> 
+기능 
+입력된 속도와 가속도를 바탕으로 컨베이어 인코더 신호로부터 시작점의 오프셋 길이를 계산합니다. 
+conveyorStart 의 offset 파라미터에 들어갈 값을 미리 계산할 때 유용합니다. 
+파라미터 
+없음 (현재 컨베이어 설정 기준으로 계산). 
+리턴값 
+타입 설명 
+number 계산된 오프셋 길이 (mm). 
+예제 
+const offset = conveyorCalculateEncoderOffset(); 
+conveyorStart([1, 0, 0, 0, 0, 0], 50, 200, getGeneralDigitalInput(0) == 1, offset);  
+  
+=== PDF PAGE 141 ===
+9 장. 외부 모션 (External Move) API 
+외부 시스템(상위 컨트롤러, EtherCAT 마스터, 비전 시스템 등)으로부터 모션 명령을 받아 실행하는 모드 
+관련 API 입니다. 일반 스크립트 모션과 달리 외부에서 실시간으로 모션을 입력받는 환경에서 
+사용됩니다. 
+일반적 사용 흐름 
+1. externalMoveBegin — 외부 모션 모드 진입 
+2. externalMoveJoint 또는 externalMoveLinear — 외부로부터 받은 좌표로 이동 
+3. (반복) 
+4. externalMoveEnd — 외부 모션 모드 종료 
+ 
+9.1 externalMoveBegin — 외부 모션 모드 시작 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: externalMoveBegin() 
+<!-- AUTO:END --> 
+기능 
+로봇을 외부 모션 모드로 진입시킵니다. 진입 후에는 externalMoveJoint/externalMoveLinear 로 모션을 
+실행할 수 있습니다. 
+파라미터 
+없음. 
+리턴값 
+없음. 
+예제 
+externalMoveBegin(); 
+=== PDF PAGE 142 ===
+ 
+9.2 externalMoveEnd — 외부 모션 모드 종료 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: externalMoveEnd() 
+<!-- AUTO:END --> 
+기능 
+외부 모션 모드를 종료하여 일반 모드로 복귀합니다. 
+파라미터 
+없음. 
+리턴값 
+없음. 
+예제 
+externalMoveEnd(); 
+ 
+9.3 externalMoveJoint — 외부 조인트 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: externalMoveJoint(joint, m_v=50) 
+Param Type Default Description (from JSDoc) 
+joint joint — joint angles. 
+m_v number 50 joint velocity. (degree/s) / 
+<!-- AUTO:END --> 
+기능 
+외부 모션 모드에서 조인트 공간 이동을 실행합니다. 일반 `moveJoint`와 동일하지만 외부 모션 컨텍스트 
+안에서만 동작합니다. 
+=== PDF PAGE 143 ===
+파라미터 
+이름 타입 필수 기본값 설명 
+joint joint ✓ — 목표 조인트 각도. 
+m_v number  50 최대 각속도 
+(degree/s). 
+리턴값 
+없음. 
+예제 
+externalMoveBegin(); 
+externalMoveJoint([0, -30, 90, 0, 90, 0], 30); 
+externalMoveJoint([10, -30, 90, 0, 90, 0], 30); 
+externalMoveEnd(); 
+ 
+9.4 externalMoveLinear — 외부 직선 이동 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: externalMoveLinear(type, pose, m_v=100) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+pose pose — target pose. 
+m_v number 100 max velocity. (mm/s). 
+<!-- AUTO:END --> 
+기능 
+외부 모션 모드에서 직선 이동을 실행합니다. 일반 `moveLinear`와 동일하지만 외부 모션 컨텍스트 
+안에서만 동작합니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'flange' 또는 'tcp'. 
+pose pose ✓ — 목표 포즈. 
+m_v number  100 최대 선속도 (mm/s). 
+=== PDF PAGE 144 ===
+리턴값 
+없음. 
+예제 
+externalMoveBegin(); 
+externalMoveLinear('tcp', [400, 0, 300, 180, 0, 0], 100); 
+externalMoveLinear('tcp', [400, 100, 300, 180, 0, 0], 100); 
+externalMoveEnd(); 
+  
+=== PDF PAGE 145 ===
+10 장. 힘 제어 (Force Control) API 
+로봇이 외부 환경과 접촉할 때 목표 힘·토크에 맞춰 동작하도록 제어하는 임피던스/어드미턴스 기반 힘 
+제어 모드 관련 API 들입니다. 조립, 폴리싱, 디버링, 표면 추종 같은 접촉 작업에 사용됩니다. 
+힘 제어 파라미터는 모두 `enableForceControl()` 호출 시점에 일괄 적용됩니다. 즉 set 함수들로 미리 
+설정해 두고 활성화하는 패턴입니다. 
+섹션 구성 
+• 10.1 모드 활성화·상태 (3) 
+• 10.2 좌표계 (set/get 쌍) 
+• 10.3 목표 힘/토크·방향 (2 쌍) 
+• 10.4 속도·가속도·감속도 한계 (3 쌍) 
+• 10.5 임피던스 파라미터 — 댐핑·관성·강성 (3 쌍) 
+• 10.6 접근 속도· LPF (2쌍) 
+• 10.7 바이어스·실제 측정값 (3 쌍) 
+• 10.8 내장 힘토크 센서 (FT Sensor) 
+• 10.9 외부 힘토크 센서 (External FT) 
+일반적 사용 흐름 
+1. setForceControlFrame('tcp');                       // 좌표계 지정 
+2. setForceControlDirection(0, 0, 1, 0, 0, 0);        // z 축만 힘 제어 
+3. setForceControlDesiredForce(0, 0, -20, 0, 0, 0);   // 목표 힘 -20N 
+4. setForceControlMaxVelocity(...);                   // 한계 속도 
+5. setForceControlDamping(...);                       // 임피던스 파라미터 
+6. enableForceControl();                              // 활성화 
+7. (이동/작업 모션 — 힘 제어 적용 상태로 동작) 
+8. disableForceControl();                             // 종료 
+ 
+10.1 모드 활성화·상태 
+=== PDF PAGE 146 ===
+10.1.1 enableForceControl — 힘 제어 모드 시작 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: enableForceControl() 
+<!-- AUTO:END --> 
+기능 
+지금까지 set* 함수들로 설정한 값들을 일괄 적용하여 힘 제어 모드를 활성화합니다. 이후의 모션 명령은 
+힘 제어 알고리즘이 적용된 상태로 동작합니다. 
+파라미터 
+없음. 
+리턴값 
+없음. 
+예제 
+setForceControlFrame('tcp'); 
+setForceControlDesiredForce(0, 0, -10, 0, 0, 0); 
+setForceControlDirection(0, 0, 1, 0, 0, 0); 
+enableForceControl(); 
+ 
+moveLinear('tcp', [400, 0, 200, 180, 0, 0], 20, 200); 
+ 
+10.1.2 disableForceControl — 힘 제어 모드 종료 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: disableForceControl() 
+<!-- AUTO:END --> 
+기능 
+힘 제어 모드를 종료하고 일반 위치 제어 모드로 복귀합니다. 
+파라미터 
+=== PDF PAGE 147 ===
+없음. 
+리턴값 
+없음. 
+예제 
+disableForceControl(); 
+ 
+10.1.3 getForceControlStatus — 힘 제어 상태 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getForceControlStatus() 
+<!-- AUTO:END --> 
+기능 
+현재 힘 제어 모드의 활성화 여부를 반환합니다. 
+파라미터 
+없음. 
+리턴값 
+활성화 상태 정보. 
+예제 
+const status = getForceControlStatus(); 
+ 
+10.2 좌표계 
+10.2.1 setForceControlFrame / getForceControlFrame — 힘 제어 좌표계 
+설정/조회 
+=== PDF PAGE 148 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlFrame` 
+Signature: setForceControlFrame(type) 
+Param Type Default Description (from JSDoc) 
+type string — 'tcp' or 'base' 
+ 
+`getForceControlFrame` 
+Signature: getForceControlFrame() 
+<!-- AUTO:END --> 
+기능 
+힘 제어가 적용될 기준 좌표계를 설정·조회합니다. 'tcp'이면 도구 끝점 좌표계, 'base'이면 로봇 베이스 
+좌표계 기준으로 힘이 해석됩니다. 
+파라미터 
+이름 타입 필수 기본값 설명 
+type string ✓ — 'tcp' 또는 'base'. (set 
+함수에만 사용) 
+리턴값 
+함수 타입 설명 
+setForceControlFrame void 없음 
+getForceControlFrame string 현재 좌표계. 
+예제 
+setForceControlFrame('tcp'); 
+const frame = getForceControlFrame(); 
+ 
+10.3 목표 힘/토크·방향 
+=== PDF PAGE 149 ===
+10.3.1 setForceControlDesiredForce / getForceControlDesiredForce — 목표 
+힘/토크 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlDesiredForce` 
+Signature: setForceControlDesiredForce(fx, fy, fz, tx, ty, tz) 
+Param Type Default Description (from JSDoc) 
+fx float — x axis force value [N], 
+ragne: (-120 ~ 120), default: 
+10 
+fy float — y axis force value [N], 
+ragne: (-120 ~ 120), default: 
+10 
+fz float — z axis force value [N], 
+ragne: (-120 ~ 120), default: 
+10 
+tx float — torque value on x axis 
+[Nm], ragne: (-50 ~ 50), 
+default: 5 
+ty float — torque value on y axis 
+[Nm], ragne: (-50 ~ 50), 
+default: 5 
+tz float — torque value on z axis [Nm], 
+ragne: (-50 ~ 50), default: 5 
+/ 
+ 
+`getForceControlDesiredForce` 
+Signature: getForceControlDesiredForce() 
+Return: json — fx - x axis force value [N] fy - y axis force value [N] fz - z axis force value [N] tx - torque value on 
+x axis [Nm] ty - torque value on y axis [Nm] tz - torque value on z axis [Nm] / 
+<!-- AUTO:END --> 
+기능 
+힘 제어 모드에서 추구할 목표 힘(Force)과 토크(Torque) 를 설정·조회합니다. 좌표축별로 각각 
+지정합니다. 
+파라미터 (setForceControlDesiredForce) 
+이름 타입 범위 기본값 설명 
+fx, fy, fz float -120 ~ 120 10 각 축 힘 값 (N). 
+=== PDF PAGE 150 ===
+tx, ty, tz float -50 ~ 50 5 각 축 회전 토크 
+(Nm). 
+리턴값 
+함수 타입 설명 
+setForceControlDesiredForce void — 
+getForceControlDesiredForce json { fx, fy, fz, tx, ty, tz }. 
+예제 
+// 표면에 z 방향 -10N 누르기 
+setForceControlDesiredForce(0, 0, -10, 0, 0, 0); 
+ 
+10.3.2 setForceControlDirection / getForceControlDirection — 힘 제어 활성 축 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlDirection` 
+Signature: setForceControlDirection(x, y, z, rx, ry, rz) 
+Param Type Default Description (from JSDoc) 
+x unsigned_integer — 1 when set, 0 when set 
+y unsigned_integer — 1 when set, 0 when set 
+z unsigned_integer — 1 when set, 0 when set 
+rx unsigned_integer — 1 when set, 0 when set 
+ry unsigned_integer — 1 when set, 0 when set 
+rz unsigned_integer — 1 when set, 0 when set / 
+ 
+`getForceControlDirection` 
+Signature: getForceControlDirection() 
+Return: json — x - 1 when set, 0 when set y - 1 when set, 0 when set z - 1 when set, 0 when set rx - 1 when set, 
+0 when set ry - 1 when set, 0 when set rz - 1 when set, 0 when set / 
+<!-- AUTO:END --> 
+기능 
+6 개 자유도(x, y, z, rx, ry, rz) 각각에 대해 힘 제어를 적용할지 여부를 0/1 로 설정·조회합니다. 1 이면 그 
+축은 힘 제어, 0 이면 위치 제어를 사용합니다. 
+파라미터 (setForceControlDirection) 
+=== PDF PAGE 151 ===
+이름 타입 설명 
+x, y, z unsigned_integer 직선 축의 힘 제어 활성. 0 또는 1. 
+rx, ry, rz unsigned_integer 회전 축의 토크 제어 활성. 0 또는 1. 
+리턴값 
+함수 타입 설명 
+setForceControlDirection void — 
+getForceControlDirection json { x, y, z, rx, ry, rz }. 
+예제 
+// z 축만 힘 제어, 나머지는 위치 제어 
+setForceControlDirection(0, 0, 1, 0, 0, 0); 
+ 
+10.4 속도·가속도·감속도 한계 
+10.4.1 setForceControlMaxVelocity / getForceControlMaxVelocity — 최대 속도 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlMaxVelocity` 
+Signature: setForceControlMaxVelocity(vx, vy, vz, wx, wy, wz) 
+Param Type Default Description (from JSDoc) 
+vx float — x axis velocity value [mm/s] 
+vy float — y axis velocity value [mm/s] 
+vz float — z axis velocity value [mm/s] 
+wx float — angular velocity value on x 
+axis [degree/s] 
+wy float — angular velocity value on y 
+axis [degree/s] 
+wz float — angular velocity value on z 
+axis [degree/s] / 
+ 
+`getForceControlMaxVelocity` 
+Signature: getForceControlMaxVelocity() 
+Return: json — vx - x axis velocity value [mm/s] vy - y axis velocity value [mm/s] vz - z axis velocity value [mm/s] 
+wx - angular velocity value on x axis [degree/s] wy - angular velocity value on y axis [degree/s] wz - angular 
+velocity value on z axis [degree/s] / 
+=== PDF PAGE 152 ===
+<!-- AUTO:END --> 
+기능 
+힘 제어 모드에서 허용되는 각 축의 최대 속도를 설정·조회합니다. 힘 제어 중 안전 한계 역할입니다. 
+파라미터 (setForceControlMaxVelocity) 
+이름 타입 설명 
+vx, vy, vz float 각 축 선속도 (mm/s). 
+wx, wy, wz float 각 축 각속도 (degree/s). 
+리턴값 
+함수 타입 설명 
+setForceControlMaxVelocity void — 
+getForceControlMaxVelocity json { vx, vy, vz, wx, wy, wz }. 
+예제 
+setForceControlMaxVelocity(50, 50, 50, 30, 30, 30); 
+ 
+10.4.2 setForceControlMaxAcceleration / getForceControlMaxAcceleration — 
+최대 가속도 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlMaxAcceleration` 
+Signature: setForceControlMaxAcceleration(accX, accY, accZ, accRx, accRy, accRz)  
+Param Type Default Description (from JSDoc) 
+accX float — x axis acceleration value 
+[mm/s^2] range: (0 ~ 
+10000), default: 100 
+accY float — y axis acceleration value 
+[mm/s^2] range: (0 ~ 
+10000), default: 100 
+accZ float — z axis acceleration value 
+[mm/s^2] range: (0 ~ 
+10000), default: 100 
+accRx float — angular acceleration value 
+on x axis [degree/s^2] 
+range: (0 ~ 3600), default: 
+50 
+=== PDF PAGE 153 ===
+accRy float — angular acceleration value 
+on y axis [degree/s^2] 
+range: (0 ~ 3600), default: 
+50 
+accRz float — angular acceleration value 
+on z axis [degree/s^2] 
+range: (0 ~ 3600), default: 
+50 / 
+ 
+`getForceControlMaxAcceleration` 
+Signature: getForceControlMaxAcceleration() 
+Return: json — accX - x axis acceleration value [mm/s^2] accY - y axis acceleration value [mm/s^2] accZ - z axis 
+acceleration value [mm/s^2] accRx - angular acceleration value on x axis [degree/s^2] accRy - angular 
+acceleration value on y axis [degree/s^2] accRz - angular acceleration value on z axis [degree/s^2] / 
+<!-- AUTO:END --> 
+기능 
+힘 제어 모드에서 허용되는 각 축의 최대 가속도를 설정·조회합니다. 
+파라미터 (setForceControlMaxAcceleration) 
+이름 타입 범위 기본값 설명 
+accX, accY, accZ float 0 ~ 10000 100 직선 가속도 
+(mm/s² ). 
+accRx, accRy, accRz float 0 ~ 3600 50 각가속도 
+(degree/s² ). 
+리턴값 
+함수 타입 설명 
+setForceControlMaxAcceleration void — 
+getForceControlMaxAcceleration json 동일 구조. 
+예제 
+setForceControlMaxAcceleration(200, 200, 200, 100, 100, 100);  
+ 
+10.4.3 setForceControlMaxDeceleration / getForceControlMaxDeceleration — 
+최대 감속도 
+=== PDF PAGE 154 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlMaxDeceleration` 
+Signature: setForceControlMaxDeceleration(decX, decY, decZ, decRx, decRy, decRz)  
+Param Type Default Description (from JSDoc) 
+decX float — x axis deceleration value 
+[mm/s^2] range: (0 ~ 
+10000), default: 100 
+decY float — y axis deceleration value 
+[mm/s^2] range: (0 ~ 
+10000), default: 100 
+decZ float — z axis deceleration value 
+[mm/s^2] range: (0 ~ 
+10000), default: 100 
+decRx float — angular deceleration value 
+on x axis [degree/s^2] 
+range: (0 ~ 3600), default: 
+50 
+decRy float — angular deceleration value 
+on y axis [degree/s^2] 
+range: (0 ~ 3600), default: 
+50 
+decRz float — angular deceleration value 
+on z axis [degree/s^2] 
+range: (0 ~ 3600), default: 
+50 / 
+ 
+`getForceControlMaxDeceleration` 
+Signature: getForceControlMaxDeceleration() 
+Return: json — decX - x axis deceleration value [mm/s^2] decY - y axis deceleration value [mm/s^2] decZ - z 
+axis deceleration value [mm/s^2] decRx - angular deceleration value on x axis [degree/s^2] decRy - angular 
+deceleration value on y axis [degree/s^2] decRz - angular deceleration value on z axis [degree/s^2] / 
+<!-- AUTO:END --> 
+기능 
+힘 제어 모드에서 허용되는 각 축의 최대 감속도를 설정·조회합니다. 
+파라미터 (setForceControlMaxDeceleration) 
+이름 타입 범위 기본값 설명 
+decX, decY, decZ float 0 ~ 10000 100 직선 감속도 
+(mm/s² ). 
+decRx, decRy, decRz float 0 ~ 3600 50 각감속도 
+(degree/s² ). 
+=== PDF PAGE 155 ===
+리턴값 
+함수 타입 설명 
+setForceControlMaxDeceleration void — 
+getForceControlMaxDeceleration json 동일 구조. 
+예제 
+setForceControlMaxDeceleration(200, 200, 200, 100, 100, 100);  
+ 
+10.5 임피던스 파라미터 — 댐핑·관성·강성 
+힘 제어는 가상의 질량-스프링-댐퍼 시스템으로 모델링됩니다. 세 파라미터(댐핑/관성/강성)가 응답 
+특성을 결정합니다. 
+• Damping (감쇠): 진동 억제. 값이 클수록 안정적이지만 응답이 느려짐 
+• Inertia (관성): 가상 질량. 값이 클수록 반응이 부드러워짐 
+• Stiffness (강성): 위치 복원력. 값이 클수록 위치 제어에 가까워짐 
+10.5.1 setForceControlDamping / getForceControlDamping — 댐핑 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlDamping` 
+Signature: setForceControlDamping(x, y, z, rx, ry, rz) 
+Param Type Default Description (from JSDoc) 
+x float — Common damping ratio 
+values for x axes, range(0 ~ 
+2000), default: 20 [Ns/m] 
+y float — Common damping ratio 
+values for y axes, range(0 ~ 
+2000), default: 20 [Ns/m] 
+z float — Common damping ratio 
+values for z axes, range(0 ~ 
+2000), default: 20 [Ns/m] 
+rx float — Common damping ratio 
+values for rx axes, range(0 ~ 
+1000), default: 10 [Ns/m] 
+ry float — Common damping ratio 
+values for ry axes, range(0 ~ 
+1000), default: 10 [Ns/m] 
+rz float — Common damping ratio 
+=== PDF PAGE 156 ===
+values for rz axes, range(0 ~ 
+1000), default: 10 [Ns/m] / 
+ 
+`getForceControlDamping` 
+Signature: getForceControlDamping() 
+Return: json — x - x axis damping ratio values [Ns/m] y - y axis damping ratio values [Ns/m] z - z axis damping 
+ratio values [Ns/m] rx - rx axis damping ratio value [Ns/m] ry - ry axis damping ratio value [Ns/m] rz - rz axis 
+damping ratio value [Ns/m] / 
+<!-- AUTO:END --> 
+파라미터 (setForceControlDamping) 
+이름 타입 범위 기본값 설명 
+x, y, z float 0 ~ 2000 20 직선 축 댐핑 (Ns/m). 
+rx, ry, rz float 0 ~ 1000 10 회전 축 댐핑 (Ns/m). 
+리턴값 
+함수 타입 
+setForceControlDamping void 
+getForceControlDamping json 
+예제 
+setForceControlDamping(30, 30, 30, 15, 15, 15); 
+ 
+10.5.2 setForceControlInertia / getForceControlInertia — 관성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlInertia` 
+Signature: setForceControlInertia(x, y, z, rx, ry, rz) 
+Param Type Default Description (from JSDoc) 
+x float — Common damping ratio 
+values for x axes, range(0 ~ 
+5), default: 0 [Ns^2/m] 
+y float — Common damping ratio 
+values for y axes, range(0 ~ 
+5), default: 0 [Ns^2/m] 
+z float — Common damping ratio 
+values for z axes, range(0 ~ 
+=== PDF PAGE 157 ===
+5), default: 0 [Ns^2/m] 
+rx float — Common damping ratio 
+values for rx axes, range(0 ~ 
+5), default: 0 [Ns^2/m] 
+ry float — Common damping ratio 
+values for ry axes, range(0 ~ 
+5), default: 0 [Ns^2/m] 
+rz float — Common damping ratio 
+values for rz axes, range(0 ~ 
+5), default: 0 [Ns^2/m] / 
+ 
+`getForceControlInertia` 
+Signature: getForceControlInertia() 
+Return: json — x - x axis inertia value [Ns^2/m] y - y axis inertia value [Ns^2/m] z - z axis inertia value [Ns^2/m] 
+rx - rx axis inertia value [Ns^2/m] ry - ry axis inertia value [Ns^2/m] rz - rz axis inertia value [Ns^2/m] / 
+<!-- AUTO:END --> 
+파라미터 (setForceControlInertia) 
+이름 타입 범위 기본값 설명 
+x, y, z float 0 ~ 5 0 직선 축 관성 
+(Ns² /m). 
+rx, ry, rz float 0 ~ 5 0 회전 축 관성. 
+리턴값 
+함수 타입 
+setForceControlInertia void 
+getForceControlInertia json 
+예제 
+setForceControlInertia(0.5, 0.5, 0.5, 0.1, 0.1, 0.1); 
+ 
+10.5.3 setForceControlStiffness / getForceControlStiffness — 강성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlStiffness` 
+Signature: setForceControlStiffness(x, y, z, rx, ry, rz) 
+Param Type Default Description (from JSDoc) 
+=== PDF PAGE 158 ===
+x float — x axis stiffness value [N/m] 
+y float — y axis stiffness value [N/m] 
+z float — z axis stiffness value [N/m] 
+rx float — stiffness value rx axis 
+[Nm/degree] 
+ry float — stiffness value ry axis 
+[Nm/degree] 
+rz float — stiffness value rz axis 
+[Nm/degree] / 
+ 
+`getForceControlStiffness` 
+Signature: getForceControlStiffness() 
+Return: json — x - x axis stiffness value [N/m] y - y axis stiffness value [N/m] z - z axis stiffness value [N/m] rx - 
+stiffness value on rx axis [Nm/degree] ry - stiffness value on ry axis [Nm/degree] rz - stiffness value on rz axis 
+[Nm/degree] / 
+<!-- AUTO:END --> 
+파라미터 (setForceControlStiffness) 
+이름 타입 설명 
+x, y, z float 직선 축 강성 (N/m). 
+rx, ry, rz float 회전 축 강성 (Nm/degree). 
+리턴값 
+함수 타입 
+setForceControlStiffness void 
+getForceControlStiffness json 
+예제 
+setForceControlStiffness(100, 100, 100, 5, 5, 5); 
+ 
+10.6 접근 속도· LPF 
+10.6.1 setForceControlApproachVelocity / getForceControlApproachVelocity — 
+접근 속도 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+=== PDF PAGE 159 ===
+`setForceControlApproachVelocity` 
+Signature: setForceControlApproachVelocity(vx, vy, vz, wx, wy, wz) 
+Param Type Default Description (from JSDoc) 
+vx float — Common damping ratio 
+values for x axes, range(0 ~ 
+20), default: 0 [mm/s] 
+vy float — Common damping ratio 
+values for y axes, range(0 ~ 
+20), default: 0 [mm/s] 
+vz float — Common damping ratio 
+values for z axes, range(0 ~ 
+20), default: 0 [mm/s] 
+wx float — Common damping ratio 
+values for rx axes, range(0 ~ 
+20), default: 0 [mm/s] 
+wy float — Common damping ratio 
+values for ry axes, range(0 ~ 
+20), default: 0 [mm/s] 
+wz float — Common damping ratio 
+values for rz axes, range(0 ~ 
+20), default: 0 [mm/s] / 
+ 
+`getForceControlApproachVelocity` 
+Signature: getForceControlApproachVelocity() 
+Return: json — vx - x axis approach velocity value [mm/s] vy - y axis approach velocity value [mm/s] vz - z axis 
+approach velocity value [mm/s] wx - rx axis approach velocity value [mm/s] wy - ry axis approach velocity value 
+[mm/s] wz - rz axis approach velocity value [mm/s] / 
+<!-- AUTO:END --> 
+기능 
+힘 제어 모드에서 접촉 직전의 접근 속도를 설정·조회합니다. 접촉 충격을 완화하기 위해 일반적으로 
+낮은 값을 사용합니다. 
+파라미터 (setForceControlApproachVelocity) 
+이름 타입 범위 기본값 설명 
+vx, vy, vz float 0 ~ 20 0 직선 축 접근 속도 
+(mm/s). 
+wx, wy, wz float 0 ~ 20 0 회전 축 접근 
+각속도. 
+리턴값 
+=== PDF PAGE 160 ===
+함수 타입 
+setForceControlApproachVelocity void 
+getForceControlApproachVelocity json 
+예제 
+setForceControlApproachVelocity(0, 0, 5, 0, 0, 0); 
+ 
+10.6.2 setForceControlLowPassFilter / getForceControlLowPassFilter — 저역 
+통과 필터 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlLowPassFilter` 
+Signature: setForceControlLowPassFilter(filterConstant) 
+Param Type Default Description (from JSDoc) 
+filterConstant float — Cut off Frequency [Hz], set 
+within 0 ~ 1000 Hz / 
+ 
+`getForceControlLowPassFilter` 
+Signature: getForceControlLowPassFilter() 
+Return: float — filterConstant - Cut off Frequency [Hz] / 
+<!-- AUTO:END --> 
+기능 
+힘 제어 모듈 내부에 적용되는 저역 통과 필터(LPF)의 차단 주파수를 설정·조회합니다. 고주파 노이즈 
+억제에 사용됩니다. 
+파라미터 (setForceControlLowPassFilter) 
+이름 타입 범위 설명 
+filterConstant float 0 ~ 1000 차단 주파수 (Hz). 
+리턴값 
+함수 타입 
+setForceControlLowPassFilter void 
+=== PDF PAGE 161 ===
+getForceControlLowPassFilter float 
+예제 
+setForceControlLowPassFilter(50);   // 50Hz 차단 
+ 
+10.7 바이어스·실제 측정값 
+10.7.1 setForceControlSensorlessBias / getForceControlSensorlessBias — 
+센서리스 바이어스 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlSensorlessBias` 
+Signature: setForceControlSensorlessBias(value) 
+Param Type Default Description (from JSDoc) 
+value integer — 0 : Bias value unsetting 1 : 
+Bias value setting / 
+ 
+`getForceControlSensorlessBias` 
+Signature: getForceControlSensorlessBias() 
+<!-- AUTO:END --> 
+기능 
+(센서가 없는 모드 전용) 힘 제어 모듈의 센서리스 추정 바이어스를 설정/해제합니다. 
+파라미터 (setForceControlSensorlessBias) 
+이름 타입 설명 
+value integer 0: 바이어스 해제, 1: 바이어스 설정. 
+리턴값 
+함수 타입 
+setForceControlSensorlessBias void 
+getForceControlSensorlessBias 현재 바이어스 상태 
+=== PDF PAGE 162 ===
+예제 
+setForceControlSensorlessBias(1); 
+ 
+10.7.2 setForceControlForceValueBias / getForceControlForceValueBias — 힘값 
+바이어스 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceControlForceValueBias` 
+Signature: setForceControlForceValueBias() 
+ 
+`getForceControlForceValueBias` 
+Signature: getForceControlForceValueBias() 
+<!-- AUTO:END --> 
+기능 
+힘 측정값의 6 개 자유도별 바이어스 적용 여부를 설정·조회합니다. 측정 시작 시점에 0 점을 잡는 데 
+사용됩니다. 
+파라미터 (setForceControlForceValueBias) 
+각 축별로 0(해제) 또는 1(설정). 
+리턴값 
+함수 타입 
+setForceControlForceValueBias void 
+getForceControlForceValueBias 현재 바이어스 상태 
+ 
+10.7.3 getForceControlActualForce / getForceControlActualTorque — 실제 
+측정값 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`getForceControlActualForce` 
+=== PDF PAGE 163 ===
+Signature: getForceControlActualForce() 
+Return: json — forceX - end effector's x-axis force value forceY - end effector's y-axis force value forceZ - end 
+effector's z-axis force value / 
+ 
+`getForceControlActualTorque` 
+Signature: getForceControlActualTorque() 
+Return: json — torqueX - end effector's x-axis torque value torqueY - end effector's y-axis torque value 
+torqueZ - end effector's z-axis torque value / 
+<!-- AUTO:END --> 
+기능 
+힘 제어 모듈에서 계산된 현재 실제 힘/토크 값을 반환합니다. 모니터링·로깅·조건 분기에 사용됩니다. 
+파라미터 
+없음. 
+리턴값 
+함수 타입 설명 
+getForceControlActualForce json { fx, fy, fz }. 
+getForceControlActualTorque json { tx, ty, tz }. 
+예제 
+const f = getForceControlActualForce(); 
+const t = getForceControlActualTorque(); 
+console.log(`힘: (${f.fx}, ${f.fy}, ${f.fz})  토크: (${t.tx}, ${t.ty}, ${t.tz})`); 
+ 
+10.8 내장 힘토크 센서 (FT Sensor) 
+로봇에 내장된 힘토크 센서를 직접 제어하는 API 들입니다. 힘 제어 모듈을 거치지 않고 센서 값을 그대로 
+사용하거나, 센서 설정을 변경할 때 사용합니다. 
+10.8.1 enableForceTorqueSensor — FT 센서 시작 
+=== PDF PAGE 164 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: enableForceTorqueSensor() 
+<!-- AUTO:END --> 
+기능 
+(센서 전용) 미리 설정해 둔 값들로 힘토크 센서 모드를 활성화합니다. 
+파라미터·리턴값 
+없음. 
+enableForceTorqueSensor(); 
+ 
+10.8.2 disableForceTorqueSensor — FT 센서 종료 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: disableForceTorqueSensor() 
+<!-- AUTO:END --> 
+기능 
+힘토크 센서 모드를 종료합니다. 
+disableForceTorqueSensor(); 
+ 
+10.8.3 getForceTorqueSensorStatus — FT 센서 상태 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getForceTorqueSensorStatus() 
+<!-- AUTO:END --> 
+기능 
+현재 FT 센서 모드의 상태를 반환합니다. 
+ 
+=== PDF PAGE 165 ===
+10.8.4 getForceTorqueSensorActualForce / getForceTorqueSensorActualTorque 
+— 센서 측정값 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`getForceTorqueSensorActualForce` 
+Signature: getForceTorqueSensorActualForce() 
+Return: json — forceX - end effector's x-axis force value forceY - end effector's y-axis force value forceZ - end 
+effector's z-axis force value / 
+ 
+`getForceTorqueSensorActualTorque` 
+Signature: getForceTorqueSensorActualTorque() 
+Return: json — torqueX - end effector's x-axis torque value torqueY - end effector's y-axis torque value 
+torqueZ - end effector's z-axis torque value / 
+<!-- AUTO:END --> 
+기능 
+FT 센서가 측정한 실제 힘/토크 값을 반환합니다. 
+리턴값 
+함수 타입 설명 
+getForceTorqueSensorActualForce json { fx, fy, fz }. 
+getForceTorqueSensorActualTorque json { tx, ty, tz }. 
+ 
+10.8.5 setForceTorqueSensorBias / clearForceTorqueSensorBias — 센서 
+바이어스 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+`setForceTorqueSensorBias` 
+Signature: setForceTorqueSensorBias(value) 
+Param Type Default Description (from JSDoc) 
+value integer — 0 : Bias value unsetting 1 : 
+Bias value setting / 
+ 
+`clearForceTorqueSensorBias` 
+=== PDF PAGE 166 ===
+Signature: clearForceTorqueSensorBias(value) 
+Param Type Default Description (from JSDoc) 
+value integer — 0 : Bias value unsetting 1 : 
+Bias value setting / 
+<!-- AUTO:END --> 
+기능 
+FT 센서의 바이어스를 설정하거나 해제합니다. 
+파라미터 
+이름 타입 설명 
+value integer 0: 해제, 1: 설정. 
+예제 
+setForceTorqueSensorBias(1); 
+// 작업 후 
+clearForceTorqueSensorBias(0); 
+ 
+10.8.6 setForceTorqueSensorFilter — 센서 필터 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setForceTorqueSensorFilter(value) 
+Param Type Default Description (from JSDoc) 
+value integer — 0 : Filtrer value unsetting 1 : 
+Filtrer value setting Low 
+Pass Filter 2 : Filtrer value 
+setting Low Pass Filter 3 : 
+Filtrer value setting Low 
+Pass Filter 4 : Filtrer value 
+setting Low Pass Filter 5 : 
+Filtrer value setting Low 
+Pass Filter 6 : Filtrer value 
+setting Low Pass Filter 7 : 
+Filtrer value setting Low 
+Pass Filter 8 : Filtrer value 
+setting Low Pass Filter / 
+<!-- AUTO:END --> 
+기능 
+=== PDF PAGE 167 ===
+FT 센서 출력에 적용할 필터를 설정합니다. 
+파라미터 
+이름 타입 설명 
+value integer 0: 필터 해제, 1: 저역 통과 필터 
+적용. 
+ 
+10.8.7 setForceTorqueSensorSampleRate — 샘플링 주파수 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setForceTorqueSensorSampleRate(value) 
+Param Type Default Description (from JSDoc) 
+value integer — 1 : Sampling rate : 487Hz 2 : 
+Sampling rate : 975Hz 3 : 
+Sampling rate : 1990Hz 4 : 
+Sampling rate : 3900Hz / 
+<!-- AUTO:END --> 
+기능 
+FT 센서의 샘플링 주파수를 설정합니다. 
+파라미터 
+이름 타입 설명 
+value integer 1: 487Hz, 2: 975Hz, 3: 그 외 옵션. 
+ 
+10.8.8 setForceTorqueSensorCalibration — 센서 측정 범위 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setForceTorqueSensorCalibration(value) 
+Param Type Default Description (from JSDoc) 
+value integer — 1 : Fxy = 500[N], Fz = 
+900[N], Txyz = 20[Nm] 2 : 
+Fxy = 200[N], Fz = 360[N], 
+Txyz = 8[Nm] / 
+<!-- AUTO:END --> 
+기능 
+=== PDF PAGE 168 ===
+FT 센서의 캘리브레이션 범위를 설정합니다. 
+파라미터 
+이름 타입 설명 
+value integer 1: Fxy=500N, Fz=900N, Txyz=20Nm, 2: 
+Fxy=200N, Fz=360N, Txyz=… 등 
+ 
+10.9 외부 힘토크 센서 (External FT) 
+내장 센서 대신 외부에 부착한 힘토크 센서를 사용할 때의 API 들입니다. 
+10.9.1 enableExtForceTorqueSensor — 외부 FT 센서 시작 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: enableExtForceTorqueSensor() 
+<!-- AUTO:END --> 
+기능 
+외부 FT 센서 기반 힘 제어 모드를 시작합니다. 
+enableExtForceTorqueSensor(); 
+ 
+10.9.2 disableExtForceTorqueSensor — 외부 FT 센서 종료 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: disableExtForceTorqueSensor() 
+<!-- AUTO:END --> 
+기능 
+외부 FT 센서 모드를 종료합니다. 
+ 
+10.9.3 getExtForceTorqueSensorStatus — 외부 FT 상태 조회 
+=== PDF PAGE 169 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getExtForceTorqueSensorStatus() 
+<!-- AUTO:END --> 
+기능 
+외부 FT 센서를 사용 중인 힘 제어 모드의 상태를 반환합니다. 
+ 
+10.9.4 setExtForceTorqueSensorForce — 외부 FT 센서 측정값 전달 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setExtForceTorqueSensorForce(fx, fy, fz, tx, ty, tz) 
+Param Type Default Description (from JSDoc) 
+fx float — x axis force value [N] 
+fy float — y axis force value [N] 
+fz float — z axis force value [N] 
+tx float — torque value on x axis [Nm] 
+ty float — torque value on y axis [Nm] 
+tz float — torque value on z axis [Nm] 
+/ 
+<!-- AUTO:END --> 
+기능 
+외부 FT 센서가 측정한 힘/토크 값을 시스템에 전달합니다. 외부 센서를 직접 읽어 들이는 환경에서 
+측정값을 로봇 제어 계산에 반영시킬 때 사용합니다. 
+파라미터 
+이름 타입 설명 
+fx, fy, fz float 외부 센서가 측정한 힘 (N). 
+tx, ty, tz float 외부 센서가 측정한 토크 (Nm). 
+예제 
+// 외부 센서 값을 매 주기 전달 
+const sensorData = readExternalSensor();   // 사용자 함수 
+setExtForceTorqueSensorForce( 
+    sensorData.fx, sensorData.fy, sensorData.fz, 
+=== PDF PAGE 170 ===
+    sensorData.tx, sensorData.ty, sensorData.tz 
+); 
+  
+=== PDF PAGE 171 ===
+11 장. 통신 (Communication) API 
+외부 장치·시스템과 데이터를 주고받기 위한 통신 프로토콜 API 들입니다. TCP/IP 소켓, 시리얼, Modbus, 
+EtherNet/IP, MQTT 등 산업 자동화에서 널리 사용되는 프로토콜을 지원합니다. 
+섹션 구성 
+• 11.1 네트워크 TCP/IP (19) — socket* (소켓 생성/연결/송수신/읽기) 
+• 11.2 시리얼 (19) — serial* (TCP/IP 와 동일한 인터페이스, 시리얼 포트 버전) 
+• 11.3 Modbus (12) — 로컬 슬레이브 맵 + 마스터 클라이언트 
+• 11.4 EtherNet/IP (9) — 입출력 레지스터 (bit/int/float) 
+• 11.5 MQTT (8) — pub/sub 메시징 
+• 11.6 IO-Link (1) 
+• 11.7 RPC (1) 
+공통 패턴 — 송수신 변형 
+socket*과 serial*은 동일한 인터페이스를 따릅니다. 둘 다 다음 송수신 변형을 제공합니다: 
+송신 수신 설명 
+*SendString *ReadString 문자열 (prefix/suffix 로 구분) 
+*SendLine *ReadLine 줄바꿈(\n) 종료 문자열 
+*SendByte *ReadByte 바이트 배열 
+*SendInteger *ReadInteger 32-bit 정수(little/big endian 지정) 
+*SendFloat *ReadFloat float (little/big endian 지정) 
+— *ReadAsciiFloat ASCII 형식 float 읽기 
+타임아웃 미수신 시 빈 배열/문자열 반환이 기본 동작입니다. 
+ 
+11.1 네트워크 TCP/IP 
+소켓 기반 TCP 통신. 외부 PLC, 비전 시스템, 데이터베이스 등과 연결할 때 사용합니다. 
+11.1.1 socketCreate — 소켓 인스턴스 생성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketCreate(socket_name, ip, port) 
+=== PDF PAGE 172 ===
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+ip string — IP address. 
+port number — Port. / 
+<!-- AUTO:END --> 
+기능 
+지정한 이름으로 소켓 인스턴스를 생성하고 내부 캐시에 등록합니다. 이후 같은 이름으로 다른 소켓 
+함수를 호출할 수 있습니다. 
+파라미터 
+이름 타입 필수 설명 
+name string ✓ 소켓 식별 이름. 이후 호출 
+시 같은 이름 사용. 
+ip string ✓ 접속할 서버 IP. 
+port number ✓ 포트 번호. 
+예제 
+socketCreate('vision', '192.168.1.100', 5000); 
+socketOpen('vision'); 
+ 
+11.1.2 socketOpen — 소켓 연결 시도 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketOpen(socket_name) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. / 
+<!-- AUTO:END --> 
+기능 
+소켓을 열어 연결을 시도합니다. 실패 시 7 초 후 재시도합니다. 
+파라미터 
+이름 타입 필수 설명 
+name string ✓ socketCreate 에서 등록한 
+=== PDF PAGE 173 ===
+이름. 
+ 
+11.1.3 socketWaitConnection — 연결 완료 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketWaitConnection(socket_name, ms) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+ms number — wait time. (ms) / 
+<!-- AUTO:END --> 
+기능 
+소켓이 연결될 때까지 대기합니다. 지정한 ms 후 타임아웃. 
+파라미터 
+이름 타입 필수 설명 
+name string ✓ 소켓 이름. 
+timeoutMs number  타임아웃(ms). 
+예제 
+socketOpen('vision'); 
+socketWaitConnection('vision', 5000);   // 5 초 안에 연결 대기 
+ 
+11.1.4 socketDisconnect — 소켓 연결 해제 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketDisconnect(socket_name) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. / 
+<!-- AUTO:END --> 
+socketDisconnect('vision'); 
+ 
+11.1.5 socketSetPrefixSuffix — 프레이밍 문자 설정 
+=== PDF PAGE 174 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketSetPrefixSuffix(socket_name, prefix, suffix) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+prefix string — =[]] - Prefix array. 
+suffix string — =[]] - Suffix array. / 
+<!-- AUTO:END --> 
+기능 
+소켓의 prefix/suffix 문자를 설정합니다. 설정 시 'data' 이벤트는 prefix 시작 ~ suffix 종료 구간만 
+감지해서 발생합니다. 
+파라미터 
+이름 타입 설명 
+name string 소켓 이름. 
+prefix string 시작 마커. 
+suffix string 종료 마커. 
+ 
+11.1.6 socketAddListener — 이벤트 리스너 등록 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketAddListener(socket_name, event, callback) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+event string — event type. ('connection', 
+'data', 'close') 
+callback function — callback function. / 
+<!-- AUTO:END --> 
+기능 
+소켓의 특정 이벤트에 콜백을 등록합니다. 
+파라미터 
+이름 타입 설명 
+name string 소켓 이름. 
+event string 'connection'(연결됨) / 'data'(데이터 
+=== PDF PAGE 175 ===
+수신) / 'close'(종료) / 'error'. 
+callback function 이벤트 핸들러. 
+예제 
+socketAddListener('vision', 'data', (data) => { 
+    console.log('received:', data); 
+}); 
+ 
+11.1.7 socketSend — 데이터 송신 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketSend(socket_name, data) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+data array — data to send. / 
+<!-- AUTO:END --> 
+지정한 데이터를 그대로 송신합니다. 데이터 형식별로는 아래 11.1.8~11.1.12 함수를 사용합니다. 
+이름 타입 설명 
+name string 소켓 이름. 
+data any 송신 데이터. 
+ 
+11.1.8 socketSendString — 문자열 송신 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketSendString(socket_name, str) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+str string — string to send / 
+<!-- AUTO:END --> 
+socketSendString('vision', 'TRIGGER'); 
+ 
+11.1.9 socketSendLine — 줄바꿈 포함 문자열 송신 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+=== PDF PAGE 176 ===
+Signature: socketSendLine(socket_name, str) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+str string — string to send / 
+<!-- AUTO:END --> 
+문자열 끝에 \n 을 자동 추가합니다. 
+socketSendLine('vision', 'GET_POSITION');   // "GET_POSITION\n" 전송 
+ 
+11.1.10 socketSendByte — 바이트 배열 송신 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketSendByte(socket_name, byte) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+byte string | number | 
+array<number> 
+— byte value / 
+<!-- AUTO:END --> 
+문자열 또는 배열을 ASCII 코드 값으로 변환해 송신. 
+socketSendByte('plc', [0x01, 0x02, 0xFF]); 
+ 
+11.1.11 socketSendInteger — 32-bit 정수 송신 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketSendInteger(socket_name, value, ordering) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+value number | array<number> — 32bit integer or 32bit 
+integer array 
+ordering string — ='LE' - LE : little endian, BE : 
+big endian / 
+<!-- AUTO:END --> 
+이름 타입 설명 
+name string 소켓 이름. 
+value number|array 정수 또는 정수 배열. 
+endian string 'little' 또는 'big'. 
+=== PDF PAGE 177 ===
+socketSendInteger('plc', [1000, 2000], 'big'); 
+ 
+11.1.12 socketSendFloat — float 송신 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketSendFloat(socket_name, value, ordering) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+value number | array<number> — float or float array 
+ordering string — ='LE' - LE : little endian, BE : 
+big endian / 
+<!-- AUTO:END --> 
+이름 타입 설명 
+name string 소켓 이름. 
+value number|array float 또는 float 배열. 
+endian string 'little' 또는 'big'. 
+socketSendFloat('plc', [1.1, 2.2, 3.3], 'little'); 
+ 
+11.1.13 socketFlush — 버퍼 비우기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketFlush(socket_name) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. / 
+<!-- AUTO:END --> 
+소켓 수신 버퍼를 읽지 않고 모두 비웁니다. 
+socketFlush('vision'); 
+ 
+11.1.14 socketReadLine — 라인 단위 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketReadLine(socket_name, timeout) 
+Param Type Default Description (from JSDoc) 
+=== PDF PAGE 178 ===
+socket_name string — socket name. 
+timeout number — =2000 - wait time : (1 ~ 
+15000) ms / 
+<!-- AUTO:END --> 
+\n 종료 문자열 한 줄을 읽고 반환합니다. 
+| 리턴 | string | 한 줄 (없으면 빈 문자열). | 
+ 
+11.1.15 socketReadString — prefix/suffix 사이 문자열 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketReadString(socket_name, prefix, suffix, timeout) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+prefix string | array<number> — defines a 'prefix' 
+suffix string | array<number> — defines a 'suffix' 
+timeout number — =2000 - wait time : (1 ~ 
+15000) ms 
+<!-- AUTO:END --> 
+socketSetPrefixSuffix 에서 지정한 구간의 문자열을 읽습니다. 
+socketSetPrefixSuffix('vision', '<', '>'); 
+// 수신 "<POSITION_OK>" → socketReadString 호출 시 "POSITION_OK" 반환 
+const msg = socketReadString('vision'); 
+ 
+11.1.16 socketReadAsciiFloat — ASCII float 배열 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketReadAsciiFloat(socket_name, limit, timeout) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+limit number — =30 - limit : (1 ~ 30) 
+timeout number — =2000 - wait time : (1 ~ 
+15000) ms / 
+<!-- AUTO:END --> 
+ASCII 로 표현된 float 값을 지정 개수만큼 읽습니다. 미수신 시 빈 배열. 
+이름 타입 설명 
+=== PDF PAGE 179 ===
+name string 소켓 이름. 
+count number 읽을 float 개수. 
+ 
+11.1.17 socketReadByte — 바이트 배열 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketReadByte(socket_name, size, timeout) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+size number — =1 - size : (1 ~ 30) 
+timeout number — =2000 - wait time : (1 ~ 
+15000) ms / 
+<!-- AUTO:END --> 
+지정 크기만큼 바이트 배열을 반환합니다. 
+const bytes = socketReadByte('plc', 4);  // 4 바이트 읽기 
+ 
+11.1.18 socketReadInteger — 32-bit 정수 배열 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: socketReadInteger(socket_name, size, ordering, timeout) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+size number — =1 - size : (1 ~ 30) 
+ordering string — ='LE' - LE : little endian, BE : 
+big endian 
+timeout number — =2000 - wait time : (1 ~ 
+15000) ms / 
+<!-- AUTO:END --> 
+이름 타입 설명 
+name string 소켓 이름. 
+count number 읽을 정수 개수. 
+endian string 'little' / 'big'. 
+ 
+11.1.19 socketReadFloat — float 배열 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+=== PDF PAGE 180 ===
+Signature: socketReadFloat(socket_name, size, ordering, timeout) 
+Param Type Default Description (from JSDoc) 
+socket_name string — socket name. 
+size number — =1 - size : (1 ~ 30) 
+ordering string — ='LE' - LE : little endian, BE : 
+big endian 
+timeout number — =2000 - wait time : (1 ~ 
+15000) ms / 
+<!-- AUTO:END --> 
+socketReadInteger 와 동일한 파라미터, float 반환. 
+const data = socketReadFloat('plc', 3, 'big'); 
+ 
+11.2 시리얼 
+RS-232/RS-485 시리얼 포트 통신. API 구조는 11.1 TCP/IP 소켓과 동일합니다. 함수명만 socket* → 
+serial*. 
+TCP/IP 함수 시리얼 대응 
+socketCreate serialInit (포트명, baudrate 등 시리얼 옵션 사용) 
+socketOpen serialOpen 
+socketDisconnect serialDisconnect 
+socketAddListener serialAddListener 
+socketSetPrefixSuffix serialSetPrefixSuffix 
+socketSend* serialSend* (String/Line/Byte/Integer/Float) 
+socketFlush serialFlush 
+socketRead* serialRead* (Line/String/AsciiFloat/Byte/Integer/Float) 
+추가 시리얼 전용 함수: 
+11.2.X serialInit — 시리얼 인스턴스 생성 
+파라미터 
+이름 타입 설명 
+name string 시리얼 식별 이름. 
+port string 시리얼 포트 (예: 'COM3', 
+'/dev/ttyUSB0'). 
+baudrate number 보율 (예: 9600, 115200). 
+옵션 object parity, stopBits 등 부가 옵션. 
+=== PDF PAGE 181 ===
+serialInit('gripper', 'COM3', 9600); 
+serialOpen('gripper'); 
+serialSendString('gripper', 'OPEN'); 
+11.2.X getComPortList — 사용 가능한 COM 포트 목록 조회 
+리턴 
+타입 설명 
+array 사용 가능한 시리얼 포트 이름 배열. 
+const ports = getComPortList(); 
+console.log(ports);   // ['COM1', 'COM3', 'COM4'] 
+> 그 외 송수신 함수의 자세한 동작은 11.1 네트워크 TCP/IP 와 동일합니다. 
+ 
+11.3 Modbus 
+로봇 컨트롤러는 Modbus Slave 로 동작하며 외부 마스터가 컨트롤러의 로컬 맵을 읽고 쓸 수 있게 합니다. 
+또한 Modbus Master 로서 외부 슬레이브의 데이터를 읽고 쓸 수도 있습니다. 
+11.3.1 getModbusLocalPortBit — 로컬 비트 주소 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getModbusLocalPortBit(signal_address, quantity) 
+Param Type Default Description (from JSDoc) 
+signal_address Number — signal address. 
+quantity Number — quantity. 
+Return: array — / 
+<!-- AUTO:END --> 
+로봇 컨트롤러의 Modbus 맵에서 디지털(bit) 주소 값을 읽습니다. 
+이름 타입 설명 
+address number bit 주소. 
+| 리턴 | number | 0 또는 1. | 
+const val = getModbusLocalPortBit(0x0100); 
+ 
+=== PDF PAGE 182 ===
+11.3.2 setModbusLocalPortBit — 로컬 비트 주소 쓰기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setModbusLocalPortBit(signal_address, value) 
+Param Type Default Description (from JSDoc) 
+signal_address number — signal address. 
+value number|array — value. / 
+<!-- AUTO:END --> 
+이름 타입 설명 
+address number bit 주소. 
+value number 0 또는 1. 
+setModbusLocalPortBit(0x0100, 1); 
+ 
+11.3.3 getModbusLocalPortRegister — 로컬 레지스터 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getModbusLocalPortRegister(signal_address, quantity) 
+Param Type Default Description (from JSDoc) 
+signal_address Number — signal address. 
+quantity Number — quantity. 
+Return: array — / 
+<!-- AUTO:END --> 
+16-bit 레지스터 주소의 값을 읽습니다. 
+const val = getModbusLocalPortRegister(0x0200); 
+ 
+11.3.4 setModbusLocalPortRegister — 로컬 레지스터 쓰기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setModbusLocalPortRegister(signal_address, value) 
+Param Type Default Description (from JSDoc) 
+signal_address Number — signal address. 
+value Number — value. / 
+<!-- AUTO:END --> 
+setModbusLocalPortRegister(0x0200, 1234); 
+=== PDF PAGE 183 ===
+ 
+11.3.5 modbusAddDevice — 외부 슬레이브 디바이스 추가 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: modbusAddDevice() 
+<!-- AUTO:END --> 
+Modbus Master 모드에서 외부 슬레이브 디바이스를 등록합니다. 
+이름 타입 설명 
+name string 디바이스 식별 이름. 
+ip string 슬레이브 IP (TCP) 또는 시리얼 정보. 
+port number 포트. 
+slaveId number Modbus 슬레이브 ID. 
+modbusAddDevice('plc', '192.168.1.50', 502, 1); 
+ 
+11.3.6 modbusDeleteDevice — 등록 디바이스 제거 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: modbusDeleteDevice() 
+<!-- AUTO:END --> 
+modbusDeleteDevice('plc'); 
+ 
+11.3.7 modbusWaitConnection — Modbus 연결 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: modbusWaitConnection() 
+<!-- AUTO:END --> 
+파라미터 
+이름 타입 설명 
+name string 디바이스 이름. 
+timeoutMs number 타임아웃. 
+ 
+=== PDF PAGE 184 ===
+11.3.8 modbusAddVariable — 슬레이브 변수 등록 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: modbusAddVariable() 
+<!-- AUTO:END --> 
+특정 슬레이브의 특정 주소를 변수로 등록해 get/setModbusVariable 로 쉽게 접근. 
+이름 타입 설명 
+deviceName string 디바이스 이름. 
+variableName string 변수 식별자. 
+address number Modbus 주소. 
+type string 변수 종류 ('bit' / 'register' 등). 
+modbusAddVariable('plc', 'tempSensor', 0x0100, 'register'); 
+ 
+11.3.9 modbusDeleteVariable — 변수 제거 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: modbusDeleteVariable() 
+<!-- AUTO:END --> 
+modbusDeleteVariable('plc', 'tempSensor'); 
+ 
+11.3.10 modbusDeleteAllDevices — 모든 디바이스 제거 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: modbusDeleteAllDevices() 
+<!-- AUTO:END --> 
+modbusDeleteAllDevices(); 
+ 
+11.3.11 getModbusVariable — 변수 값 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getModbusVariable() 
+=== PDF PAGE 185 ===
+<!-- AUTO:END --> 
+const temp = getModbusVariable('plc', 'tempSensor'); 
+ 
+11.3.12 setModbusVariable — 변수 값 쓰기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: setModbusVariable() 
+<!-- AUTO:END --> 
+setModbusVariable('plc', 'tempSensor', 250); 
+ 
+11.4 EtherNet/IP 
+EtherNet/IP 통신을 통한 입출력 레지스터 접근. 입력 9 + 출력 6 = 총 9 함수 (3 가지 데이터 타입 × 입출력). 
+함수 그룹 get set 
+Output Bit getEthernetIpOutputBitRegister setEthernetIpOutputBitRegister 
+Output Int getEthernetIpOutputIntRegister setEthernetIpOutputIntRegister 
+Output Float getEthernetIpOutputFloatRegister setEthernetIpOutputFloatRegister 
+Input Bit getEthernetIpInputBitRegister (read-only) 
+Input Int getEthernetIpInputIntRegister (read-only) 
+Input Float getEthernetIpInputFloatRegister (read-only) 
+공통 파라미터 
+이름 타입 설명 
+address number 레지스터 주소. 
+value (set 함수만) number 쓸 값. bit 는 0/1, int 는 32-bit, 
+float 는 IEEE 754. 
+예제 
+// 외부 PLC 에서 받은 명령 코드 
+const cmd = getEthernetIpInputIntRegister(0); 
+ 
+// 처리 결과를 PLC 에 알림 
+setEthernetIpOutputBitRegister(0, 1); 
+setEthernetIpOutputFloatRegister(4, 12.34); 
+=== PDF PAGE 186 ===
+ 
+11.5 MQTT 
+Pub/Sub 메시징 프로토콜. 클라우드 모니터링·이벤트 알림에 사용. 
+11.5.1 mqttInitialize — MQTT 인스턴스 생성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: mqttInitialize(mqtt_name, host, port, user, password) 
+Param Type Default Description (from JSDoc) 
+mqtt_name string — mqtt name. 
+host string — host(broker) IP address. 
+port number — port 
+user string — user 
+password string — password / 
+<!-- AUTO:END --> 
+이름 타입 설명 
+name string MQTT 클라이언트 식별 이름. 
+broker string 브로커 주소 (예: 
+'mqtt://broker.example.com'). 
+옵션 object clientId, username, password 등. 
+mqttInitialize('cloud', 'mqtt://192.168.1.10:1883'); 
+ 
+11.5.2 mqttConnect — 브로커 연결 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: mqttConnect(mqtt_name, timeout) 
+Param Type Default Description (from JSDoc) 
+mqtt_name string — mqtt name. 
+timeout number — wait time. (ms) If 
+timeout=0, not waiting 
+connect. / 
+<!-- AUTO:END --> 
+지정한 시간 안에 브로커에 연결되지 않으면 타임아웃. 
+이름 타입 설명 
+name string MQTT 이름. 
+=== PDF PAGE 187 ===
+timeoutMs number 타임아웃 (ms). 
+mqttConnect('cloud', 5000); 
+ 
+11.5.3 mqttIsConnected — 연결 상태 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: mqttIsConnected(mqtt_name) 
+Param Type Default Description (from JSDoc) 
+mqtt_name string — mqtt name. 
+Return: boolean — / 
+<!-- AUTO:END --> 
+| 리턴 | boolean | 연결 여부. | 
+if (mqttIsConnected('cloud')) { 
+    // ... 
+} 
+ 
+11.5.4 mqttAddListener — MQTT 이벤트 리스너 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: mqttAddListener(mqtt_name, event, callback) 
+Param Type Default Description (from JSDoc) 
+mqtt_name string — mqtt name. 
+event string — event type. ('connection', 
+'close') 
+callback function — callback function. / 
+<!-- AUTO:END --> 
+파라미터 
+이름 타입 설명 
+name string MQTT 이름. 
+event string 'connection' / 'close' / 'message' / 
+'error'. 
+callback function 핸들러. 
+ 
+=== PDF PAGE 188 ===
+11.5.5 mqttPublish — 메시지 발행 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: mqttPublish(mqtt_name, topic, data, qos) 
+Param Type Default Description (from JSDoc) 
+mqtt_name string — mqtt name. 
+topic string — the topic to publish to 
+data string — the message to publish 
+qos number — QoS level / 
+<!-- AUTO:END --> 
+mqttPublish('cloud', 'robot/status', JSON.stringify({ state: 'running' }));  
+이름 타입 설명 
+name string MQTT 이름. 
+topic string 토픽. 
+message string 메시지 (JSON.stringify 권장). 
+ 
+11.5.6 mqttSubscribe — 토픽 구독 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: mqttSubscribe(mqtt_name, topic, qos) 
+Param Type Default Description (from JSDoc) 
+mqtt_name string — mqtt name. 
+topic string — topic 
+qos number — quality of service level(0 : 
+AT_MOST_ONCE, 1 : 
+AT_LEAST_ONCE, 2 : 
+EXACTLY_ONCE) / 
+<!-- AUTO:END --> 
+mqttSubscribe('cloud', 'robot/command'); 
+mqttAddListener('cloud', 'message', (topic, msg) => { 
+    console.log('received:', topic, msg); 
+}); 
+ 
+11.5.7 mqttGetMessage — 메시지 큐에서 읽기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: mqttGetMessage(mqtt_name, topic) 
+=== PDF PAGE 189 ===
+Param Type Default Description (from JSDoc) 
+mqtt_name string — mqtt name. 
+topic string — topic 
+Return: string — message / 
+<!-- AUTO:END --> 
+2 초 안에 데이터가 없으면 빈 결과 반환. 
+const m = mqttGetMessage('cloud'); 
+ 
+11.5.8 mqttClose — 연결 종료 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: mqttClose(mqtt_name) 
+Param Type Default Description (from JSDoc) 
+mqtt_name string — mqtt name. / 
+<!-- AUTO:END --> 
+mqttClose('cloud'); 
+ 
+11.6 IO-Link 
+11.6.1 ioLinkWpTxDataSet — Zimmer IO-Link 데이터 전송 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: ioLinkWpTxDataSet(wp_id, data) 
+Param Type Default Description (from JSDoc) 
+wp_id Number — wireless port id 
+data array — data set / 
+<!-- AUTO:END --> 
+기능 
+Zimmer 그리퍼/도구의 IO-Link API. 전용 도구 제어용. 
+자세한 사용법은 Zimmer IO-Link 명세서 참조. 
+ 
+=== PDF PAGE 190 ===
+11.7 RPC 
+11.7.1 rpcFactory — RPC 객체 생성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: rpcFactory(type, options) 
+Param Type Default Description (from JSDoc) 
+type String — RPC type. ('xmlrpc', ... ) 
+options Object|String — Server options to make the 
+HTTP request to. Either a 
+URI string (e.g. 
+'http://localhost:9090') or 
+an object with fields: - 
+{String} host - (optional) - 
+{Number} port - {String} url 
+- (optional) - may be used 
+instead of host/port pair - 
+{Boolean} cookies - 
+(optional) - if true then 
+cookies returned by server 
+will be stored and sent back 
+on the next calls. Also it will 
+be possible to 
+access/manipulate cookies 
+via #setCookie/#getCookie 
+methods - {Boolean} 
+isSecure - (optional) - True 
+if using https for making 
+calls, otherwise false. 
+Return: Object — - RPC object. / 
+<!-- AUTO:END --> 
+기능 
+외부 시스템과 RPC(Remote Procedure Call) 인터페이스로 통신할 수 있는 객체를 생성합니다. 
+예제 
+const rpc = rpcFactory({ url: 'http://192.168.1.20:8080/rpc' }); 
+const result = rpc.call('getCalibration', []); 
+  
+=== PDF PAGE 191 ===
+12 장. 내장 타입 (Built-in Types) 
+JavaScript 표준 객체(Math, Buffer, Array, JSON, Console)의 메서드와 상수가 Rodi 스크립트에서도 동일하게 
+사용 가능합니다. 이 챕터는 사용 가능한 항목 목록과 Rodi 고유 확장 함수만 정리합니다. 
+상세 동작은 MDN(Mozilla Developer Network) JavaScript 문서를 참고하세요. 
+섹션 구성 
+• 12.1 Math — 수학 함수·상수 
+• 12.2 Buffer — 바이너리 데이터 
+• 12.3 Array — 배열 정적 메서드 
+• 12.4 JSON — 직렬화/파싱 
+• 12.5 Console — 로그 출력 
+ 
+12.1 Math 
+JavaScript 표준 Math 객체와 동일하게 사용할 수 있습니다. Rodi 에서 추가로 제공하는 함수도 포함합니다. 
+사용 가능한 상수 
+이름 값 설명 
+Math.E ≈ 2.718 자연로그의 밑 e 
+Math.LN2 ≈ 0.693 ln(2) 
+Math.LN10 ≈ 2.302 ln(10) 
+Math.LOG2E ≈ 1.442 log₂(e) 
+Math.LOG10E ≈ 0.434 log₁₀(e) 
+Math.PI ≈ 3.14159 π 
+Math.SQRT1_2 ≈ 0.707 √(1/2) 
+Math.SQRT2 ≈ 1.414 √2 
+사용 가능한 함수 
+함수 설명 
+Math.abs(x) 절댓값 
+Math.ceil(x) 올림 
+Math.floor(x) 내림 
+Math.round(x) 반올림 
+=== PDF PAGE 192 ===
+Math.trunc(x) 소수점 버림 
+Math.sign(x) 부호 (-1 / 0 / 1) 
+Math.max(...args) 최댓값 
+Math.min(...args) 최솟값 
+Math.pow(x, y) 거듭제곱 (xʸ) 
+Math.sqrt(x) 제곱근 
+Math.cbrt(x) 세제곱근 
+Math.hypot(...args) √(x² + y² + ...) 
+Math.exp(x) eˣ 
+Math.expm1(x) eˣ − 1 
+Math.log(x) 자연로그 
+Math.log1p(x) ln(1+x) 
+Math.log2(x) 밑이 2 인 로그 
+Math.log10(x) 밑이 10 인 로그 
+Math.sin(x) / cos / tan 삼각함수 (radian) 
+Math.asin(x) / acos / atan 역삼각함수 
+Math.atan2(y, x) atan(y/x), 사분면 고려 
+Math.sinh(x) / cosh / tanh 쌍곡함수 
+Math.asinh(x) / acosh / atanh 역쌍곡함수 
+Math.random() 난수 [0, 1) 
+Math.fround(x) 가장 가까운 32-bit float 
+Math.imul(a, b) 32-bit 정수 곱셈 
+Math.clz32(x) 32-bit 표현에서 선행 0 개수 
+Rodi 추가 함수 
+함수 설명 
+Math.bin2dec(binString) 이진수 문자열 → 10 진수 변환 
+Math.r2d(rad) radian → degree (rad × 180 / π) 
+Math.d2r(deg) degree → radian (deg × π / 180) 
+예제 
+const angleDeg = 90; 
+const angleRad = Math.d2r(angleDeg);          // 1.5707... 
+const x = Math.cos(angleRad) * Math.PI;        // ~0 
+const dist = Math.hypot(3, 4);                 // 5 
+const n = Math.bin2dec('1010');                // 10 
+ 
+=== PDF PAGE 193 ===
+12.2 Buffer 
+바이너리 데이터를 다루기 위한 객체. Node.js Buffer 인터페이스와 유사합니다. 
+인코딩 상수 
+상수 설명 
+Buffer.UTF8 UTF-8 인코딩 
+Buffer.BASE64 Base64 인코딩 
+Buffer.ASCII ASCII 인코딩 
+Buffer.HEX 16 진 문자열 
+정적 메서드 
+메서드 설명 
+Buffer.from(data, encoding) 문자열/배열로부터 Buffer 생성 
+Buffer.alloc(size, fill) 지정 크기로 0(또는 fill) 초기화된 Buffer 생성 
+Buffer.isBuffer(obj) Buffer 인스턴스 여부 확인 
+Buffer.isEncoding(name) 지원하는 인코딩 이름인지 확인 
+Buffer.compare(a, b) 두 Buffer 비교 
+Buffer.concat(arr) 여러 Buffer 를 연결 
+Buffer.byteLength(str, encoding) 문자열의 바이트 길이 
+인스턴스 메서드 
+메서드 설명 
+buf.toString(encoding) 지정 인코딩으로 문자열 변환 
+예제 
+const buf = Buffer.from('Hello', Buffer.UTF8); 
+console.log(buf.toString(Buffer.HEX));         // "48656c6c6f" 
+ 
+const a = Buffer.from([0x01, 0x02]); 
+const b = Buffer.from([0x03, 0x04]); 
+const merged = Buffer.concat([a, b]);          // [0x01, 0x02, 0x03, 0x04]  
+ 
+12.3 Array 
+=== PDF PAGE 194 ===
+JavaScript 표준 배열 메서드(push, pop, map, filter 등)는 1 장 문법을 참고하세요. 여기서는 정적 
+메서드만 정리합니다. 
+메서드 설명 
+Array.from(iterable) 반복 가능 객체로부터 배열 생성 
+Array.of(...args) 인자로부터 배열 생성 
+Array.isArray(obj) 배열 인스턴스 여부 확인 
+예제 
+const arr = Array.from('abc');                 // ['a', 'b', 'c'] 
+const arr2 = Array.of(1, 2, 3);                // [1, 2, 3] 
+const ok = Array.isArray([1, 2]);              // true 
+ 
+12.4 JSON 
+메서드 설명 
+JSON.stringify(obj, replacer, space) 객체 → JSON 문자열 
+JSON.parse(str, reviver) JSON 문자열 → 객체 
+예제 
+const data = { pos: [100, 200, 300], name: 'home' }; 
+const str  = JSON.stringify(data); 
+const back = JSON.parse(str); 
+ 
+// MQTT publish 시 자주 사용 
+mqttPublish('cloud', 'robot/state', JSON.stringify({ x: 100, y: 200 }));  
+ 
+12.5 Console 
+표준 출력. 디버깅 메시지를 로그에 남길 때 사용합니다. 
+메서드 설명 
+console.log(...args) 일반 메시지 출력 
+예제 
+=== PDF PAGE 195 ===
+console.log('current pose:', getCurrentPose('tcp')); 
+console.log(`joint ${i}: ${angle} degree`); 
+> 다른 로그 레벨(error, warn, info)이 필요하면 13 장 Logger 를 참고하세요. 
+  
+=== PDF PAGE 196 ===
+13 장. 보조 함수 (Helpers) 
+스크립트 작성 시 자주 쓰이는 기본 헬퍼들입니다. 포즈/조인트 생성, 프로그램 흐름 
+제어(halt/wait/sleep/Thread), 팝업/메시지, 로봇 상태 조회, 로그·유틸리티 함수 등을 모았습니다. 
+섹션 구성 
+• 13.1 핵심 헬퍼 (16) — 좌표 생성, 흐름 제어, 스레드, 팝업/메시지 
+• 13.2 로봇 상태 조회 (11) — getCurrentPose, getCurrentJoint* 등 
+• 13.3 Util (6) — deepCopy, parseIntUtil 등 데이터 변환 
+• 13.4 Logger (4) — log, error, warn, info 
+• 13.5 Convert (3) — 데이터 타입 변환 
+• 13.6 Program (1) — 프로그램 흐름 정보 
+ 
+13.1 핵심 헬퍼 
+13.1.1 createPose — 포즈 생성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: createPose() 
+<!-- AUTO:END --> 
+기능 
+x, y, z, rx, ry, rz 6 개 값으로 pose 객체를 생성합니다. 모션 API 에 전달할 목표 포즈를 만들 때 사용. 
+파라미터 
+이름 타입 기본값 설명 
+x, y, z number 0 위치 (mm) 
+rx, ry, rz number 0 회전 (degree) 
+const home = createPose(400, 0, 300, 180, 0, 0); 
+moveLinear('tcp', home); 
+ 
+=== PDF PAGE 197 ===
+13.1.2 createJoint — 조인트 배열 생성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: createJoint() 
+<!-- AUTO:END --> 
+파라미터 
+이름 타입 설명 
+...args number 6 개의 조인트 각도 (degree). 
+const home = createJoint(0, -30, 90, 0, 90, 0); 
+moveJoint(home); 
+ 
+13.1.3 createPoint — 점(x, y, z) 객체 생성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: createPoint() 
+<!-- AUTO:END --> 
+위치 좌표만 가진 객체. setToolBoundingSphere, conveyorStart 등의 함수에서 사용. 
+const center = createPoint(0, 0, 50); 
+setToolBoundingSphere(center, 40); 
+ 
+13.1.4 createDirection — 방향 벡터 생성 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: createDirection() 
+<!-- AUTO:END --> 
+조그·인칭의 방향 벡터로 사용. 
+const dir = createDirection(0, 0, 1);   // +Z 방향 
+jogInching('tcp', dir, 10, 5); 
+ 
+=== PDF PAGE 198 ===
+13.1.5 halt — 프로그램 정지 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: halt() 
+<!-- AUTO:END --> 
+현재 실행 중인 프로그램을 즉시 정지시킵니다. 
+if (sensor === 0) { 
+    halt('센서 미감지 — 프로그램 중단'); 
+} 
+ 
+13.1.6 wait — 조건 또는 시간 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: wait(condition) 
+Param Type Default Description (from JSDoc) 
+condition number — time (ms) or condition / 
+<!-- AUTO:END --> 
+기능 
+ms 단위 시간 대기, 또는 조건(boolean 표현식)이 만족될 때까지 대기. 
+wait(1000);                                       // 1 초 대기 
+wait(() => getGeneralDigitalInput(0) === 1);      // 입력 0 이 HIGH 될 때까지 
+ 
+13.1.7 sleep — 시간 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: sleep(ms) 
+Param Type Default Description (from JSDoc) 
+ms number — time (ms) / 
+<!-- AUTO:END --> 
+wait(ms)와 동일. 시간 대기 전용. 
+=== PDF PAGE 199 ===
+파라미터 
+이름 타입 설명 
+ms number 대기 시간 (밀리초). 
+sleep(500);   // 0.5 초 대기 
+ 
+13.1.8 sync — 스레드 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: sync() 
+<!-- AUTO:END --> 
+스레드 간 동기화 포인트. 
+sync();   // 다른 스레드와 동기화 
+ 
+13.1.9 Thread — 새 스레드 시작 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: Thread(fn) 
+Param Type Default Description (from JSDoc) 
+fn function — Function to run as a thread 
+Return: string — - Unique ID of the thread created / 
+<!-- AUTO:END --> 
+지정한 함수를 별도 스레드로 실행합니다. 
+파라미터 
+이름 타입 설명 
+fn function 스레드로 실행할 함수. 
+리턴 
+타입 설명 
+number 스레드 ID. ThreadKill/ThreadJoin 에 사용. 
+=== PDF PAGE 200 ===
+const tid = Thread(() => { 
+    while (true) { 
+        console.log('sensor:', getAnalogInput(0)); 
+        sleep(100); 
+    } 
+}); 
+// ... 메인 작업 ... 
+ThreadKill(tid); 
+ 
+13.1.10 ThreadKill — 스레드 종료 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: ThreadKill(threadId) 
+Param Type Default Description (from JSDoc) 
+threadId string — ID of the thread to 
+terminate. / 
+<!-- AUTO:END --> 
+ThreadKill(tid); 
+ 
+13.1.11 ThreadJoin — 스레드 종료 대기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: ThreadJoin(threadId, timeout=undefined) 
+Param Type Default Description (from JSDoc) 
+threadId string — ID of the thread to 
+terminate. 
+timeout number undefined The number of milliseconds 
+to wait for the thread to 
+terminate. undefined is an 
+infinite wait until the 
+thread exits. / 
+<!-- AUTO:END --> 
+해당 스레드가 끝날 때까지 호출 측이 대기합니다. 
+ThreadJoin(tid); 
+ 
+13.1.12 popup — 팝업 표시 
+=== PDF PAGE 201 ===
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: popup(str, opts, identifierString) 
+Param Type Default Description (from JSDoc) 
+str string — The text to display in the 
+popup. 
+opts string — 0 : None, 1 : Suspend, 2 : 
+Stop 
+identifierString string — Identifier to close the 
+popup(optional). 
+Return: string — - identifierString / 
+<!-- AUTO:END --> 
+사용자에게 메시지 팝업을 띄우고 프로그램을 일시 정지합니다. 
+파라미터 
+이름 타입 설명 
+str string 표시할 메시지. 
+opts object 팝업 옵션 (버튼 종류 등). 
+identifierString string 팝업 식별자 (이후 popupClose 에 
+사용). 
+popup('작업을 시작하시겠습니까?', { type: 'confirm' }, 'startConfirm'); 
+ 
+13.1.13 popupClose — 특정 팝업 닫기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: popupClose(identifierString) 
+Param Type Default Description (from JSDoc) 
+identifierString string — Identifier to close the 
+popup. / 
+<!-- AUTO:END --> 
+popupClose('startConfirm'); 
+ 
+13.1.14 popupClear — 모든 팝업 닫기 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: popupClear() 
+=== PDF PAGE 202 ===
+<!-- AUTO:END --> 
+popupClear(); 
+ 
+13.1.15 inputBox — 입력창 표시 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: inputBox(message, assignType) 
+Param Type Default Description (from JSDoc) 
+message string — display message. 
+assignType string — =boolean - boolean, 
+number, string 
+<!-- AUTO:END --> 
+사용자 입력을 받는 다이얼로그. 
+파라미터 
+이름 타입 설명 
+message string 안내 메시지. 
+assignType string 입력 타입 ('number', 'string' 등). 
+const value = inputBox('속도(mm/s)를 입력하세요', 'number'); 
+moveLinear('tcp', target, value, 1000); 
+ 
+13.1.16 message — 메시지 창 출력 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: message(args) 
+Param Type Default Description (from JSDoc) 
+args object — Prints to message window. 
+Multiple arguments can be 
+passed. / 
+<!-- AUTO:END --> 
+메시지 창에 텍스트를 출력합니다. 
+message('작업 시작'); 
+ 
+=== PDF PAGE 203 ===
+13.2 로봇 상태 조회 
+13.2.1 getCurrentPose — 현재 실제 포즈 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCurrentPose(type) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+Return: pose — - current pose. / 
+<!-- AUTO:END --> 
+베이스 좌표계 기준의 현재 실제 포즈를 반환합니다. 
+파라미터 
+이름 타입 설명 
+type string 'flange' 또는 'tcp'. 
+| 리턴 | pose | [x, y, z, rx, ry, rz]. | 
+const pose = getCurrentPose('tcp'); 
+console.log('current TCP:', pose); 
+ 
+13.2.2 getCurrentCommandPose — 현재 지령 포즈 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCurrentCommandPose(type) 
+Param Type Default Description (from JSDoc) 
+type string — pose type. 'flange' or 'tcp' 
+Return: pose — - current command pose. / 
+<!-- AUTO:END --> 
+실제 포즈가 아니라 컨트롤러가 명령한 포즈를 반환합니다. 모션 진행 중일 때 실제 위치와 미세하게 
+다를 수 있습니다. 
+const cmdPose = getCurrentCommandPose('tcp'); 
+ 
+=== PDF PAGE 204 ===
+13.2.3 getCurrentJoint — 현재 실제 조인트 각도 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCurrentJoint() 
+Return: joint — - current joint. / 
+<!-- AUTO:END --> 
+| 리턴 | joint | 6 개 조인트 각도 (degree). | 
+const joints = getCurrentJoint(); 
+console.log(joints);   // [0, -30, 90, 0, 90, 0] 
+ 
+13.2.4 getCurrentCommandJoint — 현재 지령 조인트 각도 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCurrentCommandJoint() 
+Return: joint — - current command joint. / 
+<!-- AUTO:END --> 
+const cmdJoints = getCurrentCommandJoint(); 
+ 
+13.2.5 getCurrentJointSpeed — 조인트 속도 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCurrentJointSpeed() 
+Return: Array — - joint / 
+<!-- AUTO:END --> 
+| 리턴 | joint | 6 개 조인트의 현재 각속도 (degree/s). | 
+const speeds = getCurrentJointSpeed(); 
+ 
+13.2.6 getCurrentJointTemp — 조인트 온도 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCurrentJointTemp() 
+=== PDF PAGE 205 ===
+Return: Array — - array of temperature. / 
+<!-- AUTO:END --> 
+| 리턴 | joint | 6 개 조인트 온도 (℃). | 
+const temps = getCurrentJointTemp(); 
+if (Math.max(...temps) > 70) { 
+    halt('과열 감지'); 
+} 
+ 
+13.2.7 getCurrentJointCurrent — 조인트 전류 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCurrentJointCurrent() 
+Return: Array — - array of current. / 
+<!-- AUTO:END --> 
+| 리턴 | joint | 6 개 조인트의 전류 (A). | 
+ 
+13.2.8 getCurrentJointVoltage — 조인트 전압 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getCurrentJointVoltage() 
+Return: Array — - array of voltage. / 
+<!-- AUTO:END --> 
+| 리턴 | joint | 6 개 조인트의 전압 (V). | 
+ 
+13.2.9 isSteady — 로봇 정지 여부 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: isSteady() 
+Return: Boolean — - True when the robot is fully at rest. Returns False otherwise. / 
+<!-- AUTO:END --> 
+로봇이 완전히 정지 상태인지 확인합니다. 
+=== PDF PAGE 206 ===
+| 리턴 | boolean | 정지면 true. | 
+while (!isSteady()) sleep(10); 
+// 이제 안전하게 다음 작업 진행 
+ 
+13.2.10 controlTake — 로봇 제어권 획득 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: controlTake() 
+<!-- AUTO:END --> 
+controlTake(); 
+moveLinear('tcp', target); 
+controlRelease(); 
+ 
+13.2.11 controlRelease — 로봇 제어권 반환 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: controlRelease() 
+<!-- AUTO:END --> 
+controlRelease(); 
+ 
+13.3 Util 
+데이터 변환·유틸리티 함수들. Util.deepCopy, Util.parseInt 식으로 네임스페이스 안에서 호출합니다. 
+13.3.1 Util.deepCopy — 객체 깊은 복사 
+객체의 모든 중첩 구조를 복사합니다. 
+const orig = { pose: [1, 2, 3], opts: { speed: 50 } }; 
+const copy = Util.deepCopy(orig); 
+copy.opts.speed = 100; 
+// orig.opts.speed 는 여전히 50 
+ 
+=== PDF PAGE 207 ===
+13.3.2 Util.whiteSpace — 공백 제거 
+문자열의 공백을 제거한 결과를 반환합니다. 
+const s = Util.whiteSpace('  hello world  ');   // "helloworld"  
+ 
+13.3.3 Util.parseIntUtil — 문자열 → 정수 
+이름 타입 설명 
+value string 파싱할 문자열. 
+radix number 진수 (예: 10, 16). 
+const n = Util.parseIntUtil('FF', 16);   // 255 
+ 
+13.3.4 Util.parseFloatUtil — 문자열 → float 
+const f = Util.parseFloatUtil('3.14'); 
+ 
+13.3.5 Util.toNumber — 숫자형 변환 
+const n = Util.toNumber('123.45');   // 123.45 
+ 
+13.3.6 Util.splitAsciiFloat — ASCII 문자열을 float 배열로 
+파라미터 
+이름 타입 설명 
+separator string 구분자. 
+limit number 최대 개수. 
+const floats = Util.splitAsciiFloat('1.1,2.2,3.3', ',', 3); 
+ 
+=== PDF PAGE 208 ===
+13.4 Logger 
+console.log 와 별도로 로그 파일에 기록하는 API. 레벨별 로깅을 지원합니다. 
+13.4.1 logger.log — 일반 로그 
+logger.log('작업 시작'); 
+ 
+13.4.2 logger.error — 에러 로그 
+logger.error('센서 통신 실패'); 
+ 
+13.4.3 logger.warn — 경고 로그 
+logger.warn('온도 임계치 근접'); 
+ 
+13.4.4 logger.info — 정보 로그 
+logger.info('재시도 횟수:', retryCount); 
+ 
+13.5 Convert 
+데이터 타입 변환 유틸리티. Convert.* 네임스페이스. 
+13.5.1 Convert.uInt16ToInt16 — 부호 없는 16-bit → 부호 있는 16-bit 
+const signed = Convert.uInt16ToInt16(65530);   // -6 
+ 
+13.5.2 Convert.int16ToUInt16 — 부호 있는 16-bit → 부호 없는 16-bit 
+=== PDF PAGE 209 ===
+const unsigned = Convert.int16ToUInt16(-6);   // 65530 
+ 
+13.5.3 Convert.stringToNumberArray — 문자열 → 숫자 배열 
+파라미터 
+이름 타입 설명 
+str string 입력 문자열. 
+separator string 구분자. 
+limit number 최대 개수. 
+const arr = Convert.stringToNumberArray('10,20,30', ',', 3);   // [10, 20, 30]  
+ 
+13.6 Program 
+13.6.1 getProgramRepeatFlag — 프로그램 반복 플래그 조회 
+<!-- AUTO:BEGIN — auto-generated from JSDoc, do not edit --> 
+Signature: getProgramRepeatFlag() 
+<!-- AUTO:END --> 
+현재 프로그램의 반복 실행 플래그를 반환합니다. 
+| 리턴 | boolean | 반복 실행 여부. | 
+if (getProgramRepeatFlag()) { 
+    console.log('이 프로그램은 반복 모드'); 
+} 
