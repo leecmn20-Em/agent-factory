@@ -14,7 +14,7 @@
       "interface": {
         "displayName": "XG5000 XGWX 파일 작성",
         "shortDescription": "XGWX 래더 파일 작성·수정·검증",
-        "longDescription": "XG5000 사용자를 위한 네이티브 XGWX 래더 파일 작성 스킬입니다. 대상 CPU에 맞는 정상 프로젝트와 회로 요구사항을 바탕으로 접점, 코일, 비교, MOV, TON을 구성하고, XGWX 컨테이너의 저장 길이·패딩·체크섬과 LD 객체 구조를 확인합니다. 확인된 기준은 암호화되지 않은 XG5000 4.82.1.0 저장본과 LD VER 1.1이며, 다른 CPU·버전·보호 형식은 별도 대조가 필요합니다. 정적 검증 결과와 실제 XG5000 열기·프로그램 검사·재저장 확인 결과를 구분해 안내합니다.",
+        "longDescription": "XG5000 사용자를 위한 네이티브 XGWX 래더 파일 작성 스킬입니다. 대상 CPU에 맞는 정상 프로젝트와 회로 요구사항을 바탕으로 접점, 코일, 비교, MOV, TON, TMR와 타이머 RST를 구성하고, XGWX 컨테이너의 저장 길이·패딩·체크섬과 LD 객체 구조를 확인합니다. 확인된 기준은 암호화되지 않은 XG5000 4.82.1.0 저장본과 LD VER 1.1이며, 다른 CPU·버전·보호 형식은 별도 대조가 필요합니다. 정적 검증 결과와 실제 XG5000 열기·프로그램 검사·재저장 확인 결과를 구분해 안내합니다.",
         "developerName": "leecmn20-Em",
         "category": "Developer Tools",
         "capabilities": [

@@ -1,6 +1,6 @@
 ---
 name: xg5000-xgwx-authoring
-description: Use when directly creating, modifying, or repairing native XG5000 .xgwx ladder files, or when native LD component encoding, MOV/TON construction, container checksums, or file-read errors are involved.
+description: Use when directly creating, modifying, or repairing native XG5000 .xgwx ladder files, or when native LD component encoding, MOV/TON/TMR construction, container checksums, or file-read errors are involved.
 ---
 
 # XG5000 XGWX 네이티브 래더 파일 작성법
@@ -39,7 +39,7 @@ XG5000에서 직접 입력할 때 IL 명령과 피연산자는 공백으로 구�
 | 작성할 부분 | 읽을 문서 |
 | --- | --- |
 | 헤더·체크섬·패딩·XML·ProgramData·꼬리를 조립 | [XGWX 컨테이너 작성](references/xgwx-container.md) |
-| 접점·배선·코일·비교·MOV·TON을 생성하고 실제 파일로 저장 | [LD 컴포넌트 작성](references/ld-authoring.md) |
+| 접점·배선·코일·비교·MOV·TON·TMR·타이머 RST를 생성하고 실제 파일로 저장 | [LD 컴포넌트 작성](references/ld-authoring.md) |
 | 순서 전이·타이머·요청/완료 신호·주소를 설계하거나 오류를 확인 | [제어 패턴과 오류 확인](references/control-and-validation.md) |
 
 ## 에이전트의 파일 작성 순서

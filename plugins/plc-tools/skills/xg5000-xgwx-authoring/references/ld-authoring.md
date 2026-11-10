@@ -165,16 +165,48 @@ def ld_encode(ladder):
 | 워드 등가 비교 `=` | 34 / **1254** | 결합 문자열 `=,D02000,1111`, 자식 `["=", "D02000", "1111"]`, 핀35·36. |
 | MOV | 34 / **148** | 결합 문자열 `MOV,123,D02000`, 자식 `["MOV", "123", "D02000"]`, 핀35·36. |
 | TON | 34 / **913** | 결합 문자열 `TON,T0001,10`, 자식 `["TON", "T0001", "10"]`, 핀35·36. |
+| TMR | 34 / **917** | 결합 문자열 `TMR,T0001,10`, 자식 `["TMR", "T0001", "10"]`, 핀35·36. |
 
 **MOV는 원본값을 목적 워드에 복사한다.** 값123은 상수이며 `D02000`은 목적지다. D 워드 비교와 32비트 더블워드 비교는 다르다. 위 ID1254로 모든 비트폭·부호·데이터형의 비교를 만들지 않는다.
 
 ### 응용 명령의 세부 필드
 
 - 공통 marker는0, type34다. 입력 조건인 등가 비교는 flags1, 자식 flags `[1,0,0]`으로 관찰됐다.
-- 출력 측 MOV와 TON은 각각 네이티브 예제로 확인했으며 flags`0x200001`, 자식 flags `[0x200001,0x200000,0x200000]`, reserved0이었다.
+- 출력 측 MOV·TON·TMR는 각각 네이티브 예제로 확인했으며 flags`0x200001`, 자식 flags `[0x200001,0x200000,0x200000]`, reserved0이었다.
 - 자식 위치는 블록 시작 `x, x+3, x+6`이다. 전체 결합 문자열과 모든 자식 문자열을 같이 갱신한다.
 - 두 보조 핀은 각각 `{marker:1,type:35,position:x}`, `{marker:2,type:36,position:x}`다. 블록 바로 뒤에 이어 둔다.
-- MOV와 TON은 외형이 같아도 별도 네이티브 명령 템플릿으로 다룬다. 여기서 확인한 TON 필드를 사용할 수 있다는 사실은 다른 명령의 이름·ID만 바꿔도 된다는 뜻이 아니다.
+- MOV·TON·TMR는 각각 확인한 네이티브 명령 템플릿으로 다룬다. 아래 TMR 예제도 실제 저장본에서 별도로 대조한 것이다. 이 세 명령의 배치가 같다는 사실을 미확인 명령에 일반화하지 않는다.
+
+### TMR와 타이머 RST 작성 예
+
+`TMR`는 아래 형식을 네이티브 저장 예제에서 직접 확인했다. `TON`의 이름만 바꿔 유추한 값이 아니다. 함수 ID는 **917**, 결합 문자열은 `TMR,T0001,10`이다. 출력 블록·자식 flags와 보조 핀은 위 출력 명령 배치와 같다.
+
+같은 예제의 `RST T0001`은 **응용 함수가 아닌 type17 코일**이다. marker255, flags`0x200001`, reserved0, 목적 문자열 `T0001`이며 자식 인자·함수 ID·보조 핀을 붙이지 않는다. 타이머 접점은 type6/7의 디바이스 문자열로 읽고, 타이머 명령은 type34 블록으로 작성한다.
+
+다음 코드는 위 코덱과 함께 실행하며, 원본과 동일한 두 렁의 LD 구조를 만든다. 주소·설정값은 대상 CPU의 유효 범위와 시간 단위를 확인한 뒤 바꾼다.
+
+```python
+def internal_tmr_example():
+    # M00010 -> TMR T0001 10
+    timer = dict(marker=0, type=34, position=88, flags=0x200001, reserved=0,
+                 function_id=917, text="TMR,T0001,10", children=[
+                     dict(position=88, flags=0x200001, reserved=0, text="TMR"),
+                     dict(position=91, flags=0x200000, reserved=0, text="T0001"),
+                     dict(position=94, flags=0x200000, reserved=0, text="10")])
+    first = dict(id=0, marker=255, type=67, meta=[0,0,39,88,94,1], objects=[
+        dict(marker=255, type=6, position=1, flags=1, reserved=0, text="M00010"),
+        dict(marker=255, type=2, position=4, flags=0, reserved=0, end=85),
+        timer, dict(marker=1, type=35, position=88), dict(marker=2, type=36, position=88)])
+    # M00011 -> RST T0001; row 1 has an offset of 1024.
+    second = dict(id=1, marker=255, type=67, meta=[0,0,39,1118,1118,1025], objects=[
+        dict(marker=255, type=6, position=1025, flags=1, reserved=0, text="M00011"),
+        dict(marker=255, type=2, position=1028, flags=0, reserved=0, end=1115),
+        dict(marker=255, type=17, position=1118, flags=0x200001, reserved=0, text="T0001")])
+    return dict(flags=0, height=2, networks=[
+        dict(id=0, unknown=0, rows=[first]), dict(id=1, unknown=0, rows=[second])])
+```
+
+`ld_encode(internal_tmr_example())`은 근거에 기록한356바이트 저장 예제와 바이트 단위로 일치한다. 이 LD를 파일에 넣을 때는 아래 MOV 파일 작성 예제의 `ladder` 구성 부분을 대체하고, 컨테이너·ProgramData 재조립과 별도 경로 저장 절차를 그대로 적용한다. 이 일치는 앱 열기·검사나 실제 타이머 동작을 검증한 결과가 아니다.
 
 전체 원본에 미지원 분기가 있어도, 이미 형식을 확인한 함수 그룹을 **읽기 전용으로 추출**해 템플릿으로 삼을 수 있다. 다음 함수는 고유한 결합 문자열과 위 스키마의19바이트 블록 접두부를 사용하며, 인자·핀까지 왕복 확인한다. 이 추출 성공은 원본 전체를 다시 쓸 수 있다는 뜻이 아니다.
 
@@ -204,12 +236,12 @@ def extract_known_function(raw, combined, function_id):
 
 ### 직렬 렁의 배치 예
 
-확인된 직렬 행에서는 접점 열이1·4·7…이고 코일은94였다. 출력 MOV/TON은88에서 시작해 자식이88·91·94에 배치됐다.
+확인된 직렬 행에서는 접점 열이1·4·7…이고 코일은94였다. 출력 MOV/TON/TMR는88에서 시작해 자식이88·91·94에 배치됐다.
 
 | 회로 | 배선 | 행 meta 예: 행0 |
 | --- | --- | --- |
 | 접점1개 → OUT/SET/RST | 시작4 → 끝91, 코일94 | `[0,0,39,94,94,1]` |
-| 접점1개 → MOV/TON | 시작4 → 끝85, 블록88 | `[0,0,39,88,94,1]` |
+| 접점1개 → MOV/TON/TMR | 시작4 → 끝85, 블록88 | `[0,0,39,88,94,1]` |
 | 등가 비교 → 코일 | 비교 시작1·자식1/4/7, 배선10→91, 코일94 | `[0,0,39,94,94,7]` |
 
 직렬 접점이 늘면 마지막 접점 다음 열에서 배선을 시작하고 meta[5]를 마지막 접점 위치로 바꾼다. 앞의 세 meta 값 `[0,0,39]`의 의미를 완전히 해석한 것은 아니므로, 다른 프로파일의 빈 행에 무조건 덮어쓰지 않는다.
