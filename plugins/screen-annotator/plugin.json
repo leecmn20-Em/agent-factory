@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "screen-annotator",
+  "version": "0.1.0",
+  "description": "Capture an open Windows app and mark a requested area with an ellipse and a short note.",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "Screen Annotator",
+        "shortDescription": "열린 앱의 화면에 동그라미와 짧은 메모 표시",
+        "category": "Productivity",
+        "defaultPrompt": [
+          "열린 Excel 창에서 인쇄 영역 메뉴가 어디에 있는지 동그라미로 표시해줘."
+        ]
+      }
+    }
+  }
+}
