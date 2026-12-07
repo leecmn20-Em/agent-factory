@@ -2,7 +2,6 @@
 name: screen-annotator
 description: Use when a user asks where a button or menu is in a currently open Windows app, asks to circle, highlight, or point to it on their PC, or asks to clear a screen annotation. 지금 열린 앱에서 버튼·메뉴가 어디 있는지 찾기, 화면에 동그라미·메모 표시하기, 주석 지우기.
 ---
-
 # Screen Annotator
 
 For live Windows location guidance, start with the `screen-annotator` MCP tools. Example request “지금 열려 있는 엑셀에서 인쇄 영역 메뉴가 어디 있어?”
@@ -11,3 +10,11 @@ For live Windows location guidance, start with the `screen-annotator` MCP tools.
 2. Find the requested control in the returned image. Call `annotate` with its `frame_id`, the control's pixel box `[x, y, width, height]`, and a short note in the user's language. If the frame is stale, inspect the window again.
 
 For “표시 지워줘,” call `clear` on this server. If the MCP tools are unavailable, report that status. General app instructions can be answered in text. Requests to click or type use the relevant app-control tools.
+
+## Usages
+
+- Location guidance
+- Easy educating
+- Noticing without the interface
+
+If it is not need more, `clear` it.
