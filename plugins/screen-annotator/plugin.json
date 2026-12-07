@@ -1,15 +1,15 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "screen-annotator",
-  "version": "0.1.1",
-  "description": "Capture an open Windows app and mark a requested area with an ellipse and a short note.",
+  "version": "0.1.2",
+  "description": "Find buttons and menus in a currently open Windows app and mark their location on the desktop with an ellipse and a short note.",
   "license": "MIT",
   "extensions": {
     "com.openai": {
       "requires_local_executor": true,
       "interface": {
         "displayName": "Screen Annotator",
-        "shortDescription": "열린 앱의 화면에 동그라미와 짧은 메모 표시",
+        "shortDescription": "지금 열린 Windows 앱에서 버튼·메뉴 위치를 찾아 화면에 표시",
         "category": "Productivity",
         "defaultPrompt": [
           "Excel 창에서 인쇄 영역 메뉴가 어디에 있는지 표시해줘."

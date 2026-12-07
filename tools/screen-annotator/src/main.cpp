@@ -17,7 +17,7 @@ namespace {
 using namespace winrt;
 using namespace Windows::Data::Json;
 
-constexpr auto version = L"0.1.1";
+constexpr auto version = L"0.1.2";
 constexpr auto protocol = L"2025-11-25";
 constexpr UINT process_request = WM_APP + 1;
 
@@ -39,12 +39,12 @@ JsonObject text_result(const std::wstring& message, bool error = false) {
 JsonObject tool_catalog() {
     return JsonObject::Parse(LR"json({
       "tools":[
-        {"name":"inspect_window","description":"Find an open Windows app and capture one frame. If ambiguous, retry with a returned window_id.",
+        {"name":"inspect_window","description":"Find a currently open Windows app and capture its window to locate a button or menu for annotation. If ambiguous, retry with a returned window_id.",
          "inputSchema":{"type":"object","required":["app"],"additionalProperties":false,"properties":{
            "app":{"type":"string","minLength":1,"maxLength":200,"description":"App name or window title."},
            "window_id":{"type":"string","description":"Optional ID from an ambiguous result."}}},
          "annotations":{"readOnlyHint":true,"openWorldHint":false}},
-        {"name":"annotate","description":"Show an ellipse and short note on the inspected window without taking focus. Replaces the previous mark.",
+        {"name":"annotate","description":"Circle or highlight a UI location on the actual Windows desktop with an ellipse and short note. Uses the image from inspect_window and keeps focus on the current app.",
          "inputSchema":{"type":"object","required":["frame_id","box","comment"],"additionalProperties":false,"properties":{
            "frame_id":{"type":"string","description":"ID from inspect_window."},
            "box":{"type":"array","items":{"type":"integer","minimum":0},"minItems":4,"maxItems":4,
@@ -199,7 +199,7 @@ struct Server {
                     identity.SetNamedValue(L"version", string(version));
                     result.SetNamedValue(L"serverInfo", identity);
                     result.SetNamedValue(L"instructions", string(
-                        L"For an on-screen location request, call inspect_window once, then call annotate with a short note in the user's language."));
+                        L"When a user asks where a button or menu is in a currently open Windows app, inspect_window then annotate the location with a short note in the user's language."));
                 } else if (method == L"tools/list") {
                     result = tool_catalog();
                 } else if (method == L"tools/call") {
