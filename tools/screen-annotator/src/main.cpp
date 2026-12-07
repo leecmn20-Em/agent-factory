@@ -17,7 +17,7 @@ namespace {
 using namespace winrt;
 using namespace Windows::Data::Json;
 
-constexpr auto version = L"0.1.0";
+constexpr auto version = L"0.1.1";
 constexpr auto protocol = L"2025-11-25";
 constexpr UINT process_request = WM_APP + 1;
 
@@ -199,7 +199,7 @@ struct Server {
                     identity.SetNamedValue(L"version", string(version));
                     result.SetNamedValue(L"serverInfo", identity);
                     result.SetNamedValue(L"instructions", string(
-                        L"For an on-screen location request, inspect the named window once, then annotate the target with a short note in the user's language."));
+                        L"For an on-screen location request, call inspect_window once, then call annotate with a short note in the user's language."));
                 } else if (method == L"tools/list") {
                     result = tool_catalog();
                 } else if (method == L"tools/call") {

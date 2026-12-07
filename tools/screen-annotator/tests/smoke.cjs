@@ -4,7 +4,7 @@ const { existsSync } = require("node:fs");
 const { join } = require("node:path");
 const { createInterface } = require("node:readline");
 
-const binary = join(__dirname, "..", "bin", "screen-annotator.exe");
+const binary = join(__dirname, "..", "..", "..", "plugins", "screen-annotator", "bin", "screen-annotator.exe");
 const fixtureTitle = process.argv[2];
 
 async function main() {
