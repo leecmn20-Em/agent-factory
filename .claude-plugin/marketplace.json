@@ -1,0 +1,20 @@
+{
+  "name": "leecmn20-em-agent-factory",
+  "owner": {
+    "name": "leecmn20-em"
+  },
+  "plugins": [
+    {
+      "name": "plc-tools",
+      "source": "./plugins/plc-tools"
+    },
+    {
+      "name": "hcr-3a",
+      "source": "./plugins/HCR-3A"
+    },
+    {
+      "name": "screen-annotator",
+      "source": "./plugins/screen-annotator"
+    }
+  ]
+}

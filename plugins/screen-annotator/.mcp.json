@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "screen-annotator": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/screen-annotator.exe"
+    }
+  }
+}
