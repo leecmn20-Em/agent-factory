@@ -1,6 +1,6 @@
 ---
 name: leecmn20-em-agent-factory-maintain-marketplace
-description: Use when maintaining plugins or marketplace registrations in leecmn20-Em/Agent-Factory, including requests for 마켓 정비, plugin completeness checks, missing metadata, or unregistered completed plugins. Not for authoring or publishing unrelated plugins.
+description: Use when maintaining plugins or marketplace registrations in leecmn20-em/Agent-Factory, including requests for 마켓 정비, plugin completeness checks, missing metadata, or unregistered completed plugins. Not for authoring or publishing unrelated plugins.
 ---
 
 # Agent Factory 마켓플레이스 정비
