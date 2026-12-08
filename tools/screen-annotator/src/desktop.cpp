@@ -5,6 +5,7 @@
 #include <gdiplus.h>
 #include <wincodec.h>
 #include <wincrypt.h>
+#include <windowsx.h>
 #include <windows.graphics.capture.interop.h>
 #include <windows.graphics.directx.direct3d11.interop.h>
 #include <winrt/Windows.Foundation.h>
@@ -25,6 +26,9 @@ using namespace winrt::Windows::Graphics::DirectX;
 using namespace winrt::Windows::Graphics::DirectX::Direct3D11;
 using ::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess;
 constexpr UINT_PTR settle_timer = 1;
+constexpr size_t max_annotations = 32;
+constexpr wchar_t mark_class[] = L"AgentFactoryScreenAnnotator";
+constexpr wchar_t close_class[] = L"AgentFactoryScreenAnnotatorClose";
 
 RECT bounds_of(HWND window) {
     RECT bounds{};
@@ -49,11 +53,37 @@ bool same_window(const TargetWindow& target) {
     return GetWindowThreadProcessId(target.handle, &process) && process == target.process;
 }
 
+bool same_size(const RECT& a, const RECT& b) {
+    return a.right - a.left == b.right - b.left && a.bottom - a.top == b.bottom - b.top;
+}
+
 bool appears_above(HWND window, HWND target) {
     for (HWND above = GetWindow(target, GW_HWNDPREV); above; above = GetWindow(above, GW_HWNDPREV)) {
         if (above == window) return true;
     }
     return false;
+}
+
+bool is_topmost(HWND window) {
+    return (GetWindowLongPtrW(window, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
+}
+
+void place_above(HWND window, HWND target, bool topmost, int x, int y, int width, int height, UINT flags) {
+    if (is_topmost(window)) {
+        if (topmost && appears_above(window, target)) {
+            flags |= SWP_NOZORDER;
+        } else {
+            // Re-enter the topmost group if Windows raised the target above us.
+            check_bool(SetWindowPos(window, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE));
+        }
+    }
+    HWND insert = HWND_TOPMOST;
+    if (!topmost) {
+        const HWND previous = GetWindow(target, GW_HWNDPREV);
+        if (previous == window) flags |= SWP_NOZORDER;
+        insert = !previous || is_topmost(previous) ? HWND_TOP : previous;
+    }
+    check_bool(SetWindowPos(window, insert, x, y, width, height, flags | SWP_NOACTIVATE | SWP_SHOWWINDOW));
 }
 
 std::wstring lowercase(std::wstring text) {
@@ -218,11 +248,14 @@ void capture_print_window(Snapshot& snapshot) {
     snapshot.png = encode_png(pixels, crop_width * 4, crop_width, crop_height, snapshot.width, snapshot.height);
 }
 
-POINT render(HWND window, const RECT& available, const RECT& box, const std::wstring& comment, UINT dpi) {
+POINT render(HWND window, const RECT& available, const RECT& box, const std::wstring& comment, UINT dpi,
+             RECT& close_bounds) {
     using namespace Gdiplus;
     const int pad = std::max(4, MulDiv(6, dpi, 96));
-    const int label_height = MulDiv(28, dpi, 96);
-    const int label_max = std::min<LONG>(MulDiv(420, dpi, 96), available.right - available.left);
+    const int label_height = std::min<LONG>(MulDiv(28, dpi, 96), available.bottom - available.top);
+    const LONG available_width = available.right - available.left;
+    const int button_width = std::min<LONG>(label_height, std::max<LONG>(1, available_width / 2));
+    const int label_max = std::min<LONG>(MulDiv(420, dpi, 96), available_width - button_width);
     Font font(L"Malgun Gothic", static_cast<REAL>(MulDiv(13, dpi, 96)), FontStyleBold, UnitPixel);
     StringFormat format;
     format.SetLineAlignment(StringAlignmentCenter);
@@ -235,10 +268,12 @@ POINT render(HWND window, const RECT& available, const RECT& box, const std::wst
                             RectF(0, 0, static_cast<REAL>(label_max), static_cast<REAL>(label_height)),
                             &format, &measured);
     const int label_width = std::min(label_max, static_cast<int>(std::ceil(measured.Width)) + 2 * pad);
-    const LONG label_x = std::clamp(box.left, available.left, available.right - label_width);
+    const LONG label_x = std::clamp(box.left, available.left, available.right - label_width - button_width);
     const LONG label_y = box.bottom + pad + label_height <= available.bottom
         ? box.bottom + pad
         : std::max(available.top, box.top - pad - label_height);
+    close_bounds = {label_x + label_width - available.left, label_y - available.top,
+                    label_x + label_width + button_width - available.left, label_y + label_height - available.top};
     const LONG left = std::max(available.left, std::min(box.left - pad, label_x));
     const LONG top = std::max(available.top, std::min(box.top - pad, label_y));
     const LONG right = std::min(available.right, std::max(box.right + pad, label_x + label_width));
@@ -372,134 +407,228 @@ Snapshot capture_window(const TargetWindow& target) {
 
 Overlay* Overlay::active_ = nullptr;
 
+Overlay::Overlay(HWND window) : dispatcher_(window) {
+    WNDCLASSW type{};
+    type.hInstance = GetModuleHandleW(nullptr);
+    type.lpfnWndProc = DefWindowProcW;
+    type.lpszClassName = mark_class;
+    check_bool(RegisterClassW(&type));
+
+    type.lpfnWndProc = close_button_proc;
+    type.hCursor = LoadCursorW(nullptr, IDC_HAND);
+    type.lpszClassName = close_class;
+    check_bool(RegisterClassW(&type));
+}
+
 Overlay::~Overlay() {
     clear();
 }
 
-void Overlay::show(const Snapshot& snapshot, const RECT& box, const std::wstring& comment) {
+LRESULT CALLBACK Overlay::close_button_proc(HWND window, UINT message, WPARAM wparam, LPARAM lparam) {
+    switch (message) {
+    case WM_NCCREATE: {
+        const auto info = reinterpret_cast<const CREATESTRUCTW*>(lparam);
+        SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(info->lpCreateParams));
+        return DefWindowProcW(window, message, wparam, lparam);
+    }
+    case WM_MOUSEACTIVATE:
+        return MA_NOACTIVATE;
+    case WM_LBUTTONDOWN:
+        SetCapture(window);
+        return 0;
+    case WM_LBUTTONUP: {
+        if (GetCapture() != window) return 0;
+        ReleaseCapture();
+        RECT bounds{};
+        GetClientRect(window, &bounds);
+        if (PtInRect(&bounds, {GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam)})) {
+            const auto overlay = reinterpret_cast<Overlay*>(GetWindowLongPtrW(window, GWLP_USERDATA));
+            overlay->clear();
+        }
+        return 0;
+    }
+    case WM_PAINT: {
+        using namespace Gdiplus;
+        PAINTSTRUCT paint{};
+        const auto dc = BeginPaint(window, &paint);
+        RECT bounds{};
+        GetClientRect(window, &bounds);
+        {
+            Graphics graphics(dc);
+            graphics.Clear(Color(62, 47, 77));
+            graphics.SetSmoothingMode(SmoothingModeAntiAlias);
+            const REAL x = (bounds.right - bounds.left) / 2.0f;
+            const REAL y = (bounds.bottom - bounds.top) / 2.0f;
+            const REAL radius = std::min(x, y) * 0.30f;
+            const Pen ink(Color(255, 255, 255), std::max(1.0f, radius * 0.5f));
+            graphics.DrawLine(&ink, x - radius, y - radius, x + radius, y + radius);
+            graphics.DrawLine(&ink, x + radius, y - radius, x - radius, y + radius);
+        }
+        EndPaint(window, &paint);
+        return 0;
+    }
+    case WM_CLOSE:
+        return 0;
+    default:
+        return DefWindowProcW(window, message, wparam, lparam);
+    }
+}
+
+void Overlay::show(const Snapshot& snapshot, const RECT& box, const std::wstring& comment, bool append) {
     if (!same_window(snapshot.target)) throw std::runtime_error("The target window closed. Inspect again.");
     const RECT actual = bounds_of(snapshot.target.handle);
     if (!EqualRect(&snapshot.bounds, &actual) || GetDpiForWindow(snapshot.target.handle) != snapshot.dpi) {
         throw std::runtime_error("The target window moved or changed size. Inspect again.");
     }
 
-    RECT mark{
-        actual.left + MulDiv(box.left, actual.right - actual.left, snapshot.width),
-        actual.top + MulDiv(box.top, actual.bottom - actual.top, snapshot.height),
-        actual.left + MulDiv(box.right, actual.right - actual.left, snapshot.width),
-        actual.top + MulDiv(box.bottom, actual.bottom - actual.top, snapshot.height),
+    const RECT area{
+        MulDiv(box.left, actual.right - actual.left, snapshot.width),
+        MulDiv(box.top, actual.bottom - actual.top, snapshot.height),
+        MulDiv(box.right, actual.right - actual.left, snapshot.width),
+        MulDiv(box.bottom, actual.bottom - actual.top, snapshot.height),
     };
-    if (IsRectEmpty(&mark)) throw std::runtime_error("The marked area is too small.");
-    const POINT position = render(window_, actual, mark, comment, snapshot.dpi);
-    clear();
-    target_ = snapshot.target;
-    target_bounds_ = actual;
-    offset_ = {position.x - actual.left, position.y - actual.top};
-    dpi_ = snapshot.dpi;
+    if (IsRectEmpty(&area)) throw std::runtime_error("The marked area is too small.");
+
+    auto group = std::find_if(groups_.begin(), groups_.end(), [&](const WindowAnnotations& entry) {
+        return entry.target.handle == snapshot.target.handle;
+    });
+    const bool add_to_group = append && group != groups_.end() &&
+        group->target.process == snapshot.target.process && group->dpi == snapshot.dpi &&
+        same_size(group->bounds, actual);
+    if (add_to_group && std::any_of(group->marks.begin(), group->marks.end(), [&](const Annotation& note) {
+        return EqualRect(&area, &note.area) && comment == note.comment;
+    })) return;
+    if (append) {
+        size_t count = 0;
+        for (auto entry = groups_.begin(); entry != groups_.end(); ++entry) {
+            if (entry != group || add_to_group) count += entry->marks.size();
+        }
+        if (count >= max_annotations) throw std::runtime_error("Too many annotations. Clear them before adding more.");
+    }
+
+    const auto instance = GetModuleHandleW(nullptr);
+    Window window(CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
+        mark_class, L"Screen Annotator", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, nullptr));
+    check_pointer(window.get());
+    RECT screen_area = area;
+    OffsetRect(&screen_area, actual.left, actual.top);
+    RECT close_bounds{};
+    const POINT position = render(window.get(), actual, screen_area, comment, snapshot.dpi, close_bounds);
+    Annotation note{std::move(window), area, comment, {position.x - actual.left, position.y - actual.top}, close_bounds};
+    const HWND foreground = GetForegroundWindow();
+
+    if (add_to_group) {
+        group->marks.push_back(std::move(note));
+        try {
+            place(*group, actual, foreground);
+        } catch (...) {
+            group->marks.pop_back();
+            throw;
+        }
+        return;
+    }
+
+    Window close(CreateWindowExW(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW, close_class, L"Clear all annotations",
+        WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, this));
+    check_pointer(close.get());
+    WindowAnnotations next{snapshot.target, actual, snapshot.dpi, std::move(close), {}, {}};
+    next.marks.push_back(std::move(note));
+    next.focus_expiry.update(foreground == next.target.handle, FocusExpiry::Clock::now());
+    place(next, actual, foreground);
+    if (append && group != groups_.end()) {
+        *group = std::move(next);
+        return;
+    }
+
+    groups_.reserve(append ? groups_.size() + 1 : 1);
+    if (groups_.empty()) start_watching();
+    if (!append) groups_.clear();
+    groups_.push_back(std::move(next));
+}
+
+void Overlay::start_watching() {
+    check_bool(SetTimer(dispatcher_, settle_timer, 100, settle) != 0);
     active_ = this;
     constexpr DWORD flags = WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS;
     system_hook_ = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MOVESIZEEND, nullptr,
                                   on_window_event, 0, 0, flags);
     target_hook_ = SetWinEventHook(EVENT_OBJECT_DESTROY, EVENT_OBJECT_LOCATIONCHANGE, nullptr,
-                                  on_window_event, snapshot.target.process, 0, flags);
-    try {
-        place();
-        if (!target_) throw std::runtime_error("The target changed before annotation. Inspect again.");
-        focus_expiry_.update(GetForegroundWindow() == target_->handle, FocusExpiry::Clock::now());
-        check_bool(SetTimer(window_, settle_timer, 100, settle) != 0);
-    } catch (...) {
-        clear();
-        throw;
-    }
+                                  on_window_event, 0, 0, flags);
 }
 
-void Overlay::place() {
-    if (!target_) return;
-    if (!same_window(*target_)) {
-        clear();
-        return;
+void Overlay::place(WindowAnnotations& group, const RECT& bounds, HWND foreground) {
+    HWND below = group.target.handle;
+    const bool topmost = is_topmost(below) || foreground == below;
+    for (const auto& note : group.marks) {
+        place_above(note.window.get(), below, topmost, bounds.left + note.offset.x, bounds.top + note.offset.y,
+                    0, 0, SWP_NOSIZE);
+        below = note.window.get();
     }
-    const RECT actual = bounds_of(target_->handle);
-    if (actual.right - actual.left != target_bounds_.right - target_bounds_.left ||
-        actual.bottom - actual.top != target_bounds_.bottom - target_bounds_.top ||
-        GetDpiForWindow(target_->handle) != dpi_) {
-        clear();
-        return;
-    }
-    UINT flags = SWP_NOACTIVATE | SWP_NOSIZE;
-    if (EqualRect(&actual, &target_bounds_)) flags |= SWP_NOMOVE;
-    const int x = actual.left + offset_.x;
-    const int y = actual.top + offset_.y;
-    const bool target_topmost = (GetWindowLongPtrW(target_->handle, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
-    const bool overlay_topmost = (GetWindowLongPtrW(window_, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
-    if (target_topmost || GetForegroundWindow() == target_->handle) {
-        // Re-enter the topmost group if Windows raised the target above us.
-        if (overlay_topmost && !appears_above(window_, target_->handle)) {
-            check_bool(SetWindowPos(window_, HWND_NOTOPMOST, 0, 0, 0, 0, flags | SWP_NOMOVE));
-        }
-        check_bool(SetWindowPos(window_, HWND_TOPMOST, x, y, 0, 0, flags | SWP_SHOWWINDOW));
-        target_bounds_ = actual;
-        return;
-    }
-    if (overlay_topmost) {
-        check_bool(SetWindowPos(window_, HWND_NOTOPMOST, 0, 0, 0, 0, flags | SWP_NOMOVE));
-    }
-    const HWND previous = GetWindow(target_->handle, GW_HWNDPREV);
-    if (previous == window_) {
-        check_bool(SetWindowPos(window_, nullptr, x, y, 0, 0, flags | SWP_NOZORDER | SWP_SHOWWINDOW));
-        target_bounds_ = actual;
-        return;
-    }
-    const bool previous_topmost = previous && (GetWindowLongPtrW(previous, GWL_EXSTYLE) & WS_EX_TOPMOST);
-    const HWND insert = !previous || previous_topmost ? HWND_TOP : previous;
-    check_bool(SetWindowPos(window_, insert, x, y, 0, 0, flags | SWP_SHOWWINDOW));
-    target_bounds_ = actual;
+    const RECT& close = group.marks.back().close_bounds;
+    place_above(group.close_button.get(), below, topmost, bounds.left + close.left, bounds.top + close.top,
+                close.right - close.left, close.bottom - close.top, 0);
+    group.bounds = bounds;
 }
 
-void Overlay::clear() {
+void Overlay::stop_watching() {
     if (system_hook_) UnhookWinEvent(system_hook_);
     if (target_hook_) UnhookWinEvent(target_hook_);
     system_hook_ = target_hook_ = nullptr;
-    KillTimer(window_, settle_timer);
+    KillTimer(dispatcher_, settle_timer);
     if (active_ == this) active_ = nullptr;
-    target_.reset();
-    focus_expiry_ = {};
-    SetWindowPos(window_, nullptr, 0, 0, 0, 0,
-                 SWP_HIDEWINDOW | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER);
 }
 
-void CALLBACK Overlay::on_window_event(HWINEVENTHOOK, DWORD event, HWND window, LONG object,
+void Overlay::clear() {
+    stop_watching();
+    groups_.clear();
+}
+
+void Overlay::refresh(HWND only_target) {
+    const auto now = FocusExpiry::Clock::now();
+    const HWND foreground = GetForegroundWindow();
+    std::erase_if(groups_, [&](WindowAnnotations& group) {
+        const HWND target = group.target.handle;
+        if (only_target && target != only_target) return false;
+        if (!same_window(group.target) || group.focus_expiry.update(foreground == target, now)) return true;
+        try {
+            const RECT bounds = bounds_of(target);
+            if (!same_size(bounds, group.bounds) || GetDpiForWindow(target) != group.dpi) return true;
+
+            const bool topmost = is_topmost(target) || foreground == target;
+            HWND below = target;
+            bool ordered = true;
+            for (const auto& note : group.marks) {
+                const auto window = note.window.get();
+                if (is_topmost(window) != topmost || !appears_above(window, below)) {
+                    ordered = false;
+                    break;
+                }
+                below = window;
+            }
+            const auto close = group.close_button.get();
+            if (!EqualRect(&bounds, &group.bounds) || !ordered ||
+                is_topmost(close) != topmost || !appears_above(close, below)) {
+                place(group, bounds, foreground);
+            }
+            return false;
+        } catch (...) {
+            return true;
+        }
+    });
+    if (groups_.empty()) stop_watching();
+}
+
+void CALLBACK Overlay::on_window_event(HWINEVENTHOOK hook, DWORD event, HWND window, LONG object,
                                       LONG child, DWORD, DWORD) {
-    if (!active_ || !active_->target_) return;
-    if (event < EVENT_OBJECT_CREATE && event != EVENT_SYSTEM_FOREGROUND && event != EVENT_SYSTEM_MOVESIZEEND) return;
-    const HWND target = active_->target_->handle;
-    if (event == EVENT_OBJECT_FOCUS) {
-        if (!window || GetAncestor(window, GA_ROOT) != target) return;
-    } else if (event != EVENT_SYSTEM_FOREGROUND &&
-               (window != target || object != OBJID_WINDOW || child != CHILDID_SELF)) return;
-    if (event == EVENT_SYSTEM_FOREGROUND &&
-        active_->focus_expiry_.update(window == target, FocusExpiry::Clock::now())) {
-        active_->clear();
-        return;
-    }
-    try {
-        active_->place();
-    } catch (...) {
-        active_->clear();
+    if (!active_) return;
+    if (hook == active_->system_hook_ && event == EVENT_SYSTEM_FOREGROUND) {
+        active_->refresh();
+    } else if (window && object == OBJID_WINDOW && child == CHILDID_SELF &&
+               (hook == active_->target_hook_ || (hook == active_->system_hook_ && event == EVENT_SYSTEM_MOVESIZEEND))) {
+        active_->refresh(window);
     }
 }
 
 void CALLBACK Overlay::settle(HWND window, UINT, UINT_PTR, DWORD) {
-    if (!active_ || active_->window_ != window || !active_->target_) return;
-    const HWND target = active_->target_->handle;
-    if (active_->focus_expiry_.update(GetForegroundWindow() == target, FocusExpiry::Clock::now())) {
-        active_->clear();
-        return;
-    }
-    if (IsWindowVisible(target) && !IsIconic(target) && appears_above(window, target)) return;
-    try {
-        active_->place();
-    } catch (...) {
-        active_->clear();
-    }
+    if (active_ && active_->dispatcher_ == window) active_->refresh();
 }

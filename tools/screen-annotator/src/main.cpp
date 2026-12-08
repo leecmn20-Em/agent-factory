@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <deque>
 #include <functional>
 #include <iostream>
 #include <mutex>
@@ -17,9 +18,10 @@ namespace {
 using namespace winrt;
 using namespace Windows::Data::Json;
 
-constexpr auto version = L"0.1.2";
+constexpr auto version = L"0.1.4";
 constexpr auto protocol = L"2025-11-25";
 constexpr UINT process_request = WM_APP + 1;
+constexpr size_t max_cached_frames = 32;
 
 JsonValue string(const wchar_t* value) { return JsonValue::CreateStringValue(value); }
 JsonValue string(const std::wstring& value) { return JsonValue::CreateStringValue(value); }
@@ -49,9 +51,10 @@ JsonObject tool_catalog() {
            "frame_id":{"type":"string","description":"ID from inspect_window."},
            "box":{"type":"array","items":{"type":"integer","minimum":0},"minItems":4,"maxItems":4,
                   "description":"[x,y,width,height] in pixels of the returned image, from its top-left."},
-           "comment":{"type":"string","minLength":1,"maxLength":80,"description":"Short label to show beside the ellipse."}}},
+           "comment":{"type":"string","minLength":1,"maxLength":80,"description":"Short label to show beside the ellipse."},
+           "append":{"type":"boolean","default":false,"description":"Keep existing annotations and add this mark. Defaults to replacing all annotations."}}},
          "annotations":{"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}},
-        {"name":"clear","description":"Remove the annotation.",
+        {"name":"clear","description":"Remove all annotations.",
          "inputSchema":{"type":"object","additionalProperties":false},
          "annotations":{"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}}
       ]})json");
@@ -95,7 +98,7 @@ struct Server {
         }
         auto next = capture_window(matches.front());
         JsonObject info;
-        auto next_id = std::to_wstring(sequence + 1);
+        const auto next_id = std::to_wstring(sequence + 1);
         info.SetNamedValue(L"frame_id", string(next_id));
         info.SetNamedValue(L"width", JsonValue::CreateNumberValue(next.width));
         info.SetNamedValue(L"height", JsonValue::CreateNumberValue(next.height));
@@ -108,16 +111,29 @@ struct Server {
         content.Append(image);
 
         std::string().swap(next.png);
-        snapshot = std::move(next);
-        frame_id = std::move(next_id);
+        const HWND captured = next.target.handle;
+        frames.emplace_back(next_id, std::move(next));
+        std::erase_if(frames, [&](const auto& frame) {
+            return frame.first != next_id && frame.second.target.handle == captured;
+        });
+        if (frames.size() > max_cached_frames) frames.pop_front();
         ++sequence;
         return result;
     }
 
     JsonObject annotate(const JsonObject& arguments) {
-        if (!snapshot || arguments.GetNamedString(L"frame_id", L"") != frame_id) {
+        const auto frame_id = arguments.GetNamedString(L"frame_id", L"");
+        const auto frame = std::find_if(frames.begin(), frames.end(), [&](const auto& entry) {
+            return frame_id == entry.first;
+        });
+        if (frame == frames.end()) {
             return text_result(L"Frame is unavailable. Inspect the target window again.", true);
         }
+        const auto& snapshot = frame->second;
+        if (arguments.HasKey(L"append") && arguments.GetNamedValue(L"append").ValueType() != JsonValueType::Boolean) {
+            return text_result(L"append must be a boolean.", true);
+        }
+        const auto append = arguments.GetNamedBoolean(L"append", false);
         const auto box = arguments.GetNamedArray(L"box", JsonArray());
         const std::wstring comment(arguments.GetNamedString(L"comment", L""));
         if (box.Size() != 4 || comment.empty() || comment.size() > 80 ||
@@ -127,7 +143,7 @@ struct Server {
         LONG coordinates[4]{};
         for (uint32_t index = 0; index < 4; ++index) {
             const auto value = box.GetAt(index);
-            const double limit = index % 2 == 0 ? snapshot->width : snapshot->height;
+            const double limit = index % 2 == 0 ? snapshot.width : snapshot.height;
             if (value.ValueType() != JsonValueType::Number) return text_result(L"Box values must be integers.", true);
             const double number = value.GetNumber();
             if (number < 0 || number > limit || std::floor(number) != number) {
@@ -136,10 +152,10 @@ struct Server {
             coordinates[index] = static_cast<LONG>(number);
         }
         const auto [x, y, width, height] = coordinates;
-        if (!width || !height || x + width > snapshot->width || y + height > snapshot->height) {
+        if (!width || !height || x + width > snapshot.width || y + height > snapshot.height) {
             return text_result(L"The box must have positive size and fit inside the image.", true);
         }
-        overlay.show(*snapshot, {x, y, x + width, y + height}, comment);
+        overlay.show(snapshot, {x, y, x + width, y + height}, comment, append);
         return text_result(L"ok");
     }
 
@@ -216,9 +232,8 @@ struct Server {
     }
 
     Overlay overlay;
-    std::optional<Snapshot> snapshot;
+    std::deque<std::pair<std::wstring, Snapshot>> frames;
     unsigned long long sequence = 0;
-    std::wstring frame_id;
 };
 
 struct Dispatcher {
@@ -242,7 +257,6 @@ LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wparam, LPARAM lp
         if (task) task();
         return 0;
     }
-    if (message == WM_MOUSEACTIVATE) return MA_NOACTIVATE;
     if (message == WM_CLOSE) {
         if (dispatcher && dispatcher->closing) PostQuitMessage(0);
         return 0;
@@ -264,10 +278,10 @@ int main() {
         WNDCLASSW type{};
         type.lpfnWndProc = window_proc;
         type.hInstance = GetModuleHandleW(nullptr);
-        type.lpszClassName = L"AgentFactoryScreenAnnotator";
+        type.lpszClassName = L"AgentFactoryScreenAnnotatorDispatcher";
         winrt::check_bool(RegisterClassW(&type));
-        const HWND window = CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
-            type.lpszClassName, L"Screen Annotator", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, type.hInstance, &dispatcher);
+        const HWND window = CreateWindowExW(0, type.lpszClassName, L"", 0, 0, 0, 0, 0,
+            HWND_MESSAGE, nullptr, type.hInstance, &dispatcher);
         winrt::check_pointer(window);
         {
             Server server(window);

@@ -1,7 +1,10 @@
 param(
     [string]$Fixture,
     [switch]$Verify,
-    [switch]$VerifyCleared
+    [switch]$VerifyCleared,
+    [switch]$Dismiss,
+    [int]$ExpectedMarks = -1,
+    [switch]$ResizeFixture
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,6 +21,10 @@ public class PassiveFixture : Form {
     public struct Point { public int X, Y; }
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     public static extern IntPtr FindWindow(string cls, string title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
+    [DllImport("user32.dll")]
+    public static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")]
@@ -30,6 +37,9 @@ public class PassiveFixture : Form {
     public static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32.dll")]
     public static extern IntPtr GetAncestor(IntPtr window, uint flags);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam,
+        IntPtr lParam, uint flags, uint timeout, out IntPtr result);
     [DllImport("dwmapi.dll")]
     public static extern int DwmGetWindowAttribute(IntPtr window, uint attribute, out Rect rect, int size);
     [DllImport("user32.dll")]
@@ -40,12 +50,78 @@ public class PassiveFixture : Form {
 '@
 [void][PassiveFixture]::SetProcessDpiAwarenessContext([IntPtr](-4))
 
-if ($VerifyCleared) {
-    $overlay = [PassiveFixture]::FindWindow('AgentFactoryScreenAnnotator', 'Screen Annotator')
-    if ($overlay -eq [IntPtr]::Zero -or [PassiveFixture]::IsWindowVisible($overlay)) {
-        throw 'MCP clear did not hide the overlay while keeping the server available.'
+function Get-VisibleWindows([string]$Class) {
+    $window = [IntPtr]::Zero
+    while ($true) {
+        $window = [PassiveFixture]::FindWindowEx([IntPtr]::Zero, $window, $Class, [NullString]::Value)
+        if ($window -eq [IntPtr]::Zero) { return }
+        $ownerId = [uint32]0
+        [void][PassiveFixture]::GetWindowThreadProcessId($window, [ref]$ownerId)
+        if ($ownerId -eq [uint32]$env:SCREEN_ANNOTATOR_SERVER -and [PassiveFixture]::IsWindowVisible($window)) {
+            $window
+        }
     }
-    Write-Output 'MCP clear hid the overlay'
+}
+
+if ($ResizeFixture) {
+    $target = [PassiveFixture]::FindWindow([NullString]::Value, $env:SCREEN_ANNOTATOR_FIXTURE)
+    $rect = New-Object PassiveFixture+Rect
+    if (![PassiveFixture]::GetWindowRect($target, [ref]$rect) -or
+        ![PassiveFixture]::SetWindowPos($target, [IntPtr]::Zero, 0, 0,
+            ($rect.Right - $rect.Left + 30), ($rect.Bottom - $rect.Top), 0x16)) {
+        throw 'Could not resize the first fixture.'
+    }
+}
+
+if ($ExpectedMarks -ge 0) {
+    $deadline = [DateTime]::UtcNow.AddSeconds(2)
+    do {
+        $count = @(Get-VisibleWindows 'AgentFactoryScreenAnnotator').Count
+        if ($count -eq $ExpectedMarks) {
+            Write-Output "Found $count visible annotations"
+            exit 0
+        }
+        Start-Sleep -Milliseconds 25
+    } while ([DateTime]::UtcNow -lt $deadline)
+    throw "Expected $ExpectedMarks visible annotations, found $count."
+}
+
+if ($VerifyCleared -or $Dismiss) {
+    if ($Dismiss) {
+        $rect = New-Object PassiveFixture+Rect
+        $point = New-Object PassiveFixture+Point
+        $close = $null
+        foreach ($candidate in (Get-VisibleWindows 'AgentFactoryScreenAnnotatorClose')) {
+            if (![PassiveFixture]::GetWindowRect($candidate, [ref]$rect)) { continue }
+            $point.X = [int](($rect.Left + $rect.Right) / 2)
+            $point.Y = [int](($rect.Top + $rect.Bottom) / 2)
+            $hit = [PassiveFixture]::WindowFromPoint($point)
+            if ($hit -eq $candidate) {
+                $close = $candidate
+                break
+            }
+            Write-Output "Close button $candidate at ($($point.X), $($point.Y)) is covered by window $hit."
+        }
+        if ($null -eq $close) {
+            throw 'No close button received the pointer.'
+        }
+        $clientPoint = [IntPtr]((($point.Y - $rect.Top) -shl 16) -bor ($point.X - $rect.Left))
+        $result = [IntPtr]::Zero
+        foreach ($message in 0x0201, 0x0202) {
+            if ([PassiveFixture]::SendMessageTimeout($close, $message, [IntPtr]::Zero, $clientPoint,
+                    0x0002, 2000, [ref]$result) -eq [IntPtr]::Zero) {
+                throw 'Unable to send a click to the close button.'
+            }
+        }
+    }
+    if (@(Get-VisibleWindows 'AgentFactoryScreenAnnotator').Count -or
+        @(Get-VisibleWindows 'AgentFactoryScreenAnnotatorClose').Count) {
+        throw 'Dismissing the annotations left a mark or close button visible.'
+    }
+    if ([PassiveFixture]::GetForegroundWindow().ToInt64() -ne [long]$env:SCREEN_ANNOTATOR_FOREGROUND) {
+        throw 'Dismissing the annotation changed the foreground window.'
+    }
+    Write-Output 'Dismissal hid all marks and close buttons without changing focus'
     exit 0
 }
 
@@ -63,18 +139,24 @@ function Wait-OverlayAbove($Overlay, $Target, $Phase) {
 }
 
 if ($Verify) {
-    $overlay = [PassiveFixture]::FindWindow('AgentFactoryScreenAnnotator', 'Screen Annotator')
-    if ($overlay -eq [IntPtr]::Zero -or ![PassiveFixture]::IsWindowVisible($overlay)) {
+    $overlay = @(Get-VisibleWindows 'AgentFactoryScreenAnnotator')[0]
+    if ($null -eq $overlay) {
         throw 'The overlay is not visible after annotation.'
-    }
-    if ([PassiveFixture]::GetForegroundWindow().ToInt64() -ne [long]$env:SCREEN_ANNOTATOR_FOREGROUND) {
-        throw 'The overlay changed the foreground window.'
     }
     $rect = New-Object PassiveFixture+Rect
     if (![PassiveFixture]::GetWindowRect($overlay, [ref]$rect)) {
         throw 'Unable to read the overlay bounds.'
     }
+    $close = @(Get-VisibleWindows 'AgentFactoryScreenAnnotatorClose')[0]
+    $closeRect = New-Object PassiveFixture+Rect
+    if ($null -eq $close -or ![PassiveFixture]::GetWindowRect($close, [ref]$closeRect)) {
+        throw 'The close button is not visible after annotation.'
+    }
     $target = [PassiveFixture]::FindWindow([NullString]::Value, $env:SCREEN_ANNOTATOR_FIXTURE)
+    $foreground = [PassiveFixture]::GetForegroundWindow().ToInt64()
+    if ($foreground -ne [long]$env:SCREEN_ANNOTATOR_FOREGROUND) {
+        throw "Foreground changed from $env:SCREEN_ANNOTATOR_FOREGROUND to $foreground. Fixture: $target. Overlay: $overlay. Close button: $close."
+    }
     Wait-OverlayAbove $overlay $target 'initial display'
     $bounds = New-Object PassiveFixture+Rect
     if ([PassiveFixture]::DwmGetWindowAttribute($target, 9, [ref]$bounds, 16) -ne 0) {
@@ -96,12 +178,16 @@ if ($Verify) {
         throw 'Could not move the fixture window.'
     }
     $moved = New-Object PassiveFixture+Rect
+    $closeMoved = New-Object PassiveFixture+Rect
     $deadline = [DateTime]::UtcNow.AddSeconds(2)
     do {
         Start-Sleep -Milliseconds 25
         [void][PassiveFixture]::GetWindowRect($overlay, [ref]$moved)
+        [void][PassiveFixture]::GetWindowRect($close, [ref]$closeMoved)
         $matches = [PassiveFixture]::IsWindowVisible($overlay) -and
-            $moved.Left -eq ($rect.Left + 42) -and $moved.Top -eq ($rect.Top + 27)
+            [PassiveFixture]::IsWindowVisible($close) -and
+            $moved.Left -eq ($rect.Left + 42) -and $moved.Top -eq ($rect.Top + 27) -and
+            $closeMoved.Left -eq ($closeRect.Left + 42) -and $closeMoved.Top -eq ($closeRect.Top + 27)
     } until ($matches -or [DateTime]::UtcNow -ge $deadline)
     if (!$matches) { throw 'The annotation did not stay attached when the target window moved.' }
     if (![PassiveFixture]::SetWindowPos($target, [IntPtr](-1), 0, 0, 0, 0, 0x13)) {
@@ -132,12 +218,19 @@ if ($Fixture) {
     $button.Size = New-Object System.Drawing.Size 120, 35
     $button.TabStop = $false
     $form.Controls.Add($button)
+    $second = New-Object PassiveFixture
+    $second.Text = "$Fixture Secondary"
+    $second.Size = $form.Size
+    $second.StartPosition = 'Manual'
+    $second.BackColor = [System.Drawing.Color]::White
     $timer = New-Object System.Windows.Forms.Timer
     $timer.Interval = 100
     $timer.Add_Tick({
         $timer.Stop()
         # The child console uses SW_HIDE. Show the test form without activating it.
         [void][PassiveFixture]::SetWindowPos($form.Handle, [IntPtr]::Zero, 0, 0, 0, 0, 0x53)
+        [void][PassiveFixture]::SetWindowPos($second.Handle, [IntPtr]::Zero,
+            ($form.Left + 265), ($form.Top + 50), 0, 0, 0x51)
     })
     $timer.Start()
     [System.Windows.Forms.Application]::Run($form)
@@ -146,25 +239,28 @@ if ($Fixture) {
 }
 
 $fixtureTitle = "Screen Annotator Test $PID"
+$secondTitle = "$fixtureTitle Secondary"
 $child = Start-Process -FilePath powershell.exe -WindowStyle Hidden -PassThru -ArgumentList @(
     '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"{0}"' -f $PSCommandPath),
     '-Fixture', ('"{0}"' -f $fixtureTitle)
 )
 try {
     $deadline = [DateTime]::UtcNow.AddSeconds(10)
-    while (![PassiveFixture]::IsWindowVisible([PassiveFixture]::FindWindow([NullString]::Value, $fixtureTitle)) -and
+    while ((![PassiveFixture]::IsWindowVisible([PassiveFixture]::FindWindow([NullString]::Value, $fixtureTitle)) -or
+            ![PassiveFixture]::IsWindowVisible([PassiveFixture]::FindWindow([NullString]::Value, $secondTitle))) -and
            [DateTime]::UtcNow -lt $deadline) {
         if ($child.HasExited) { throw "The fixture exited with code $($child.ExitCode)." }
         Start-Sleep -Milliseconds 100
     }
-    if (![PassiveFixture]::IsWindowVisible([PassiveFixture]::FindWindow([NullString]::Value, $fixtureTitle))) {
+    if (![PassiveFixture]::IsWindowVisible([PassiveFixture]::FindWindow([NullString]::Value, $fixtureTitle)) -or
+        ![PassiveFixture]::IsWindowVisible([PassiveFixture]::FindWindow([NullString]::Value, $secondTitle))) {
         $child.Refresh()
-        throw "The fixture window did not open. Detected title: $($child.MainWindowTitle)"
+        throw "The fixture windows did not open. Detected title: $($child.MainWindowTitle)"
     }
     $env:SCREEN_ANNOTATOR_FOREGROUND = [PassiveFixture]::GetForegroundWindow().ToInt64().ToString()
     $env:SCREEN_ANNOTATOR_FIXTURE = $fixtureTitle
     $env:SCREEN_ANNOTATOR_VERIFY_SCRIPT = $PSCommandPath
-    & node (Join-Path $PSScriptRoot 'smoke.cjs') $fixtureTitle
+    & node (Join-Path $PSScriptRoot 'smoke.cjs') $fixtureTitle $secondTitle
     if ($LASTEXITCODE -ne 0) { throw "Desktop verification exited with code $LASTEXITCODE." }
 } finally {
     if (!$child.HasExited) { Stop-Process -Id $child.Id }

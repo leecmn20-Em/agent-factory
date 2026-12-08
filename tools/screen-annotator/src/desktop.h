@@ -3,8 +3,9 @@
 #include "focus_expiry.h"
 
 #include <windows.h>
-#include <optional>
+#include <memory>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 struct TargetWindow {
@@ -28,22 +29,44 @@ Snapshot capture_window(const TargetWindow& target);
 
 class Overlay {
 public:
-    explicit Overlay(HWND window) : window_(window) {}
+    explicit Overlay(HWND window);
     ~Overlay();
-    void show(const Snapshot& snapshot, const RECT& box, const std::wstring& comment);
+    void show(const Snapshot& snapshot, const RECT& box, const std::wstring& comment, bool append);
     void clear();
 
 private:
-    void place();
+    struct WindowDeleter {
+        void operator()(HWND window) const { DestroyWindow(window); }
+    };
+    using Window = std::unique_ptr<std::remove_pointer_t<HWND>, WindowDeleter>;
+
+    struct Annotation {
+        Window window;
+        RECT area;
+        std::wstring comment;
+        POINT offset;
+        RECT close_bounds;
+    };
+
+    struct WindowAnnotations {
+        TargetWindow target;
+        RECT bounds;
+        UINT dpi;
+        Window close_button;
+        std::vector<Annotation> marks;
+        FocusExpiry focus_expiry;
+    };
+
+    void start_watching();
+    void stop_watching();
+    void refresh(HWND only_target = nullptr);
+    static void place(WindowAnnotations& group, const RECT& bounds, HWND foreground);
+    static LRESULT CALLBACK close_button_proc(HWND, UINT, WPARAM, LPARAM);
     static void CALLBACK on_window_event(HWINEVENTHOOK, DWORD, HWND, LONG, LONG, DWORD, DWORD);
     static void CALLBACK settle(HWND, UINT, UINT_PTR, DWORD);
 
-    HWND window_;
-    std::optional<TargetWindow> target_;
-    RECT target_bounds_{};
-    POINT offset_{};
-    UINT dpi_{};
-    FocusExpiry focus_expiry_;
+    HWND dispatcher_;
+    std::vector<WindowAnnotations> groups_;
     HWINEVENTHOOK system_hook_{};
     HWINEVENTHOOK target_hook_{};
     static Overlay* active_;
