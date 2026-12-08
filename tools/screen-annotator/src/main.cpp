@@ -18,7 +18,7 @@ namespace {
 using namespace winrt;
 using namespace Windows::Data::Json;
 
-constexpr auto version = L"0.1.4";
+constexpr auto version = L"0.1.6";
 constexpr auto protocol = L"2025-11-25";
 constexpr UINT process_request = WM_APP + 1;
 constexpr size_t max_cached_frames = 32;
@@ -46,12 +46,22 @@ JsonObject tool_catalog() {
            "app":{"type":"string","minLength":1,"maxLength":200,"description":"App name or window title."},
            "window_id":{"type":"string","description":"Optional ID from an ambiguous result."}}},
          "annotations":{"readOnlyHint":true,"openWorldHint":false}},
-        {"name":"annotate","description":"Circle or highlight a UI location on the actual Windows desktop with an ellipse and short note. Uses the image from inspect_window and keeps focus on the current app.",
-         "inputSchema":{"type":"object","required":["frame_id","box","comment"],"additionalProperties":false,"properties":{
+        {"name":"annotate","description":"Mark a UI location on the Windows desktop using coordinates from inspect_window. Use box for an ellipse or rectangle. Use to for an arrow pointing at a location, and add from to show flow from one point to another in the same window. Add a short label or instruction when useful. Keeps focus on the current app.",
+         "inputSchema":{"type":"object","required":["frame_id"],"additionalProperties":false,
+         "if":{"required":["shape"],"properties":{"shape":{"const":"arrow"}}},
+         "then":{"required":["to"],"not":{"required":["box"]}},
+         "else":{"required":["box"],"not":{"anyOf":[{"required":["from"]},{"required":["to"]}]}},
+         "properties":{
            "frame_id":{"type":"string","description":"ID from inspect_window."},
+           "shape":{"type":"string","enum":["ellipse","rectangle","arrow"],"default":"ellipse",
+                    "description":"Shape to draw. Omit to draw an ellipse."},
            "box":{"type":"array","items":{"type":"integer","minimum":0},"minItems":4,"maxItems":4,
-                  "description":"[x,y,width,height] in pixels of the returned image, from its top-left."},
-           "comment":{"type":"string","minLength":1,"maxLength":80,"description":"Short label to show beside the ellipse."},
+                  "description":"Required for ellipses and rectangles. [x,y,width,height] in pixels from the image's top-left."},
+           "to":{"type":"array","items":{"type":"integer","minimum":0},"minItems":2,"maxItems":2,
+                 "description":"Required for arrows. Arrow tip as [x,y] in pixels from the image's top-left."},
+           "from":{"type":"array","items":{"type":"integer","minimum":0},"minItems":2,"maxItems":2,
+                   "description":"Optional for arrows. Start point as [x,y] in the same image. Omit for automatic tail placement."},
+           "comment":{"type":"string","maxLength":80,"description":"Optional single-line note beside the mark. A short note in the user's language is recommended when it identifies the marked item or tells the user what to do there. Omit this field or pass an empty string to draw without a note."},
            "append":{"type":"boolean","default":false,"description":"Keep existing annotations and add this mark. Defaults to replacing all annotations."}}},
          "annotations":{"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}},
         {"name":"clear","description":"Remove all annotations.",
@@ -63,6 +73,55 @@ JsonObject tool_catalog() {
 std::wstring window_id(const TargetWindow& target) {
     return std::to_wstring(target.process) + L"-" +
         std::to_wstring(reinterpret_cast<UINT_PTR>(target.handle));
+}
+
+LONG coordinate(const IJsonValue& value, LONG limit) {
+    if (value.ValueType() != JsonValueType::Number) {
+        throw std::runtime_error("Coordinates must be integers.");
+    }
+    const double number = value.GetNumber();
+    if (number < 0 || number > limit || std::floor(number) != number) {
+        throw std::runtime_error("Coordinates must be integers inside the image.");
+    }
+    return static_cast<LONG>(number);
+}
+
+MarkPoint point(const JsonArray& values, const Snapshot& snapshot, const char* error) {
+    if (values.Size() != 2) throw std::runtime_error(error);
+    return {coordinate(values.GetAt(0), snapshot.width - 1), coordinate(values.GetAt(1), snapshot.height - 1)};
+}
+
+MarkGeometry mark_geometry(const JsonObject& arguments, const Snapshot& snapshot) {
+    const auto value = arguments.GetNamedValue(L"shape", string(L"ellipse"));
+    if (value.ValueType() != JsonValueType::String) {
+        throw std::runtime_error("shape must be ellipse, rectangle, or arrow.");
+    }
+    const auto shape = value.GetString();
+    if (shape == L"arrow") {
+        if (arguments.HasKey(L"box")) throw std::runtime_error("For an arrow, use to and optional from coordinates.");
+        ArrowMark arrow{point(arguments.GetNamedArray(L"to", JsonArray()), snapshot, "Provide to as [x,y]."), {}};
+        if (arguments.HasKey(L"from")) {
+            arrow.from = point(arguments.GetNamedArray(L"from", JsonArray()), snapshot, "Provide from as [x,y].");
+            if (arrow.from == arrow.to) throw std::runtime_error("The arrow's from and to points must differ.");
+        }
+        return arrow;
+    }
+    if (shape != L"ellipse" && shape != L"rectangle") {
+        throw std::runtime_error("shape must be ellipse, rectangle, or arrow.");
+    }
+    if (arguments.HasKey(L"to") || arguments.HasKey(L"from")) {
+        throw std::runtime_error("For an ellipse or rectangle, provide box coordinates.");
+    }
+    const auto box = arguments.GetNamedArray(L"box", JsonArray());
+    if (box.Size() != 4) throw std::runtime_error("Provide box as [x,y,width,height].");
+    const LONG x = coordinate(box.GetAt(0), snapshot.width);
+    const LONG y = coordinate(box.GetAt(1), snapshot.height);
+    const LONG width = coordinate(box.GetAt(2), snapshot.width);
+    const LONG height = coordinate(box.GetAt(3), snapshot.height);
+    if (!width || !height || x + width > snapshot.width || y + height > snapshot.height) {
+        throw std::runtime_error("The box must have positive size and fit inside the image.");
+    }
+    return AreaMark{shape == L"rectangle" ? AreaShape::rectangle : AreaShape::ellipse, {x, y, x + width, y + height}};
 }
 
 struct Server {
@@ -134,28 +193,17 @@ struct Server {
             return text_result(L"append must be a boolean.", true);
         }
         const auto append = arguments.GetNamedBoolean(L"append", false);
-        const auto box = arguments.GetNamedArray(L"box", JsonArray());
-        const std::wstring comment(arguments.GetNamedString(L"comment", L""));
-        if (box.Size() != 4 || comment.empty() || comment.size() > 80 ||
-            comment.find_first_of(L"\r\n") != std::wstring::npos) {
-            return text_result(L"Provide [x,y,width,height] and a single-line comment of 1 to 80 characters.", true);
+        const auto geometry = mark_geometry(arguments, snapshot);
+        const auto note = arguments.GetNamedValue(L"comment", string(L""));
+        if (note.ValueType() != JsonValueType::String) {
+            return text_result(L"comment must be a string when provided.", true);
         }
-        LONG coordinates[4]{};
-        for (uint32_t index = 0; index < 4; ++index) {
-            const auto value = box.GetAt(index);
-            const double limit = index % 2 == 0 ? snapshot.width : snapshot.height;
-            if (value.ValueType() != JsonValueType::Number) return text_result(L"Box values must be integers.", true);
-            const double number = value.GetNumber();
-            if (number < 0 || number > limit || std::floor(number) != number) {
-                return text_result(L"Box values must be integers inside the image.", true);
-            }
-            coordinates[index] = static_cast<LONG>(number);
+        std::wstring comment(note.GetString());
+        if (comment.size() > 80 || comment.find_first_of(L"\r\n") != std::wstring::npos) {
+            return text_result(L"The optional comment must be a single line of up to 80 characters.", true);
         }
-        const auto [x, y, width, height] = coordinates;
-        if (!width || !height || x + width > snapshot.width || y + height > snapshot.height) {
-            return text_result(L"The box must have positive size and fit inside the image.", true);
-        }
-        overlay.show(snapshot, {x, y, x + width, y + height}, comment, append);
+        if (comment.find_first_not_of(L" \t") == std::wstring::npos) comment.clear();
+        overlay.show(snapshot, geometry, comment, append);
         return text_result(L"ok");
     }
 
@@ -215,7 +263,7 @@ struct Server {
                     identity.SetNamedValue(L"version", string(version));
                     result.SetNamedValue(L"serverInfo", identity);
                     result.SetNamedValue(L"instructions", string(
-                        L"When a user asks where a button or menu is in a currently open Windows app, inspect_window then annotate the location with a short note in the user's language."));
+                        L"When a user asks where a button or menu is in a currently open Windows app, inspect_window then annotate the location. A short note in the user's language is recommended to identify the item or explain what to do there."));
                 } else if (method == L"tools/list") {
                     result = tool_catalog();
                 } else if (method == L"tools/call") {

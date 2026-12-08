@@ -13,6 +13,7 @@
 #include <winrt/Windows.Graphics.DirectX.Direct3D11.h>
 
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <cwctype>
@@ -248,7 +249,67 @@ void capture_print_window(Snapshot& snapshot) {
     snapshot.png = encode_png(pixels, crop_width * 4, crop_width, crop_height, snapshot.width, snapshot.height);
 }
 
-POINT render(HWND window, const RECT& available, const RECT& box, const std::wstring& comment, UINT dpi,
+MarkGeometry scale_mark(const MarkGeometry& geometry, const Snapshot& snapshot, const RECT& bounds) {
+    const LONG width = bounds.right - bounds.left;
+    const LONG height = bounds.bottom - bounds.top;
+    const auto scale = [&](MarkPoint point) {
+        return MarkPoint{MulDiv(point.x, width, snapshot.width), MulDiv(point.y, height, snapshot.height)};
+    };
+    if (const auto* area = std::get_if<AreaMark>(&geometry)) {
+        const auto top_left = scale({area->box.left, area->box.top});
+        const auto bottom_right = scale({area->box.right, area->box.bottom});
+        const RECT box{top_left.x, top_left.y, bottom_right.x, bottom_right.y};
+        if (IsRectEmpty(&box)) throw std::runtime_error("The marked area is too small.");
+        return AreaMark{area->shape, box};
+    }
+    auto arrow = std::get<ArrowMark>(geometry);
+    const auto scale_point = [&](MarkPoint point) {
+        const auto scaled = scale(point);
+        return MarkPoint{std::min(scaled.x, width - 1), std::min(scaled.y, height - 1)};
+    };
+    arrow.to = scale_point(arrow.to);
+    if (arrow.from) arrow.from = scale_point(*arrow.from);
+    if (arrow.from == arrow.to) throw std::runtime_error("The arrow is too short to draw.");
+    return arrow;
+}
+
+MarkPoint arrow_start(MarkPoint to, const RECT& available, LONG length, LONG label_space) {
+    constexpr std::array<MarkPoint, 4> directions{{{0, 1}, {0, -1}, {1, 0}, {-1, 0}}};
+    const std::array<LONG, 4> room{
+        available.bottom - to.y - 1, to.y - available.top,
+        available.right - to.x - 1, to.x - available.left,
+    };
+    size_t side = 0;
+    if (room[0] < length + label_space) {
+        side = room[1] >= length + label_space ? 1 : std::max_element(room.begin(), room.end()) - room.begin();
+    }
+    const LONG distance = std::min(length, room[side]);
+    return {to.x + directions[side].x * distance, to.y + directions[side].y * distance};
+}
+
+void draw_arrow(Gdiplus::Graphics& graphics, const Gdiplus::Pen& outline, const Gdiplus::Pen& highlight,
+                MarkPoint from, MarkPoint to, const RECT& drawing, UINT dpi) {
+    using namespace Gdiplus;
+    const PointF tail(static_cast<REAL>(from.x - drawing.left), static_cast<REAL>(from.y - drawing.top));
+    const PointF tip(static_cast<REAL>(to.x - drawing.left), static_cast<REAL>(to.y - drawing.top));
+    const REAL dx = tip.X - tail.X;
+    const REAL dy = tip.Y - tail.Y;
+    const REAL length = std::hypot(dx, dy);
+    const REAL head = std::min(static_cast<REAL>(MulDiv(11, dpi, 96)), length * 0.55f);
+    const REAL step_x = dx / length * head;
+    const REAL step_y = dy / length * head;
+    const PointF wings[] = {
+        {tip.X - step_x - step_y * 0.55f, tip.Y - step_y + step_x * 0.55f},
+        tip,
+        {tip.X - step_x + step_y * 0.55f, tip.Y - step_y - step_x * 0.55f},
+    };
+    for (const auto* pen : {&outline, &highlight}) {
+        graphics.DrawLine(pen, tail, tip);
+        graphics.DrawLines(pen, wings, static_cast<INT>(std::size(wings)));
+    }
+}
+
+POINT render(HWND window, const RECT& available, const MarkGeometry& geometry, const std::wstring& comment, UINT dpi,
              RECT& close_bounds) {
     using namespace Gdiplus;
     const int pad = std::max(4, MulDiv(6, dpi, 96));
@@ -261,25 +322,54 @@ POINT render(HWND window, const RECT& available, const RECT& box, const std::wst
     format.SetLineAlignment(StringAlignmentCenter);
     format.SetTrimming(StringTrimmingEllipsisCharacter);
     format.SetFormatFlags(StringFormatFlagsNoWrap);
-    RectF measured{};
-    Bitmap measuring_bitmap(1, 1, PixelFormat32bppPARGB);
-    Graphics measuring(&measuring_bitmap);
-    measuring.MeasureString(comment.c_str(), static_cast<INT>(comment.size()), &font,
-                            RectF(0, 0, static_cast<REAL>(label_max), static_cast<REAL>(label_height)),
-                            &format, &measured);
-    const int label_width = std::min(label_max, static_cast<int>(std::ceil(measured.Width)) + 2 * pad);
-    const LONG label_x = std::clamp(box.left, available.left, available.right - label_width - button_width);
-    const LONG label_y = box.bottom + pad + label_height <= available.bottom
-        ? box.bottom + pad
-        : std::max(available.top, box.top - pad - label_height);
+    int label_width = 0;
+    if (!comment.empty()) {
+        RectF measured{};
+        Bitmap measuring_bitmap(1, 1, PixelFormat32bppPARGB);
+        Graphics measuring(&measuring_bitmap);
+        measuring.MeasureString(comment.c_str(), static_cast<INT>(comment.size()), &font,
+                                RectF(0, 0, static_cast<REAL>(label_max), static_cast<REAL>(label_height)),
+                                &format, &measured);
+        label_width = std::min(label_max, static_cast<int>(std::ceil(measured.Width)) + 2 * pad);
+    }
+    const auto* area = std::get_if<AreaMark>(&geometry);
+    RECT anchor{};
+    RECT drawing{};
+    MarkPoint from{}, to{};
+    if (area) {
+        anchor = area->box;
+        OffsetRect(&anchor, available.left, available.top);
+        drawing = anchor;
+        InflateRect(&drawing, pad, pad);
+    } else {
+        const auto& arrow = std::get<ArrowMark>(geometry);
+        to = {available.left + arrow.to.x, available.top + arrow.to.y};
+        from = arrow.from ? MarkPoint{available.left + arrow.from->x, available.top + arrow.from->y}
+                          : arrow_start(to, available, MulDiv(44, dpi, 96), label_height + pad);
+        if (from == to) throw std::runtime_error("The arrow is too short to draw.");
+        anchor = {from.x, from.y, from.x + 1, from.y + 1};
+        drawing = {std::min(from.x, to.x), std::min(from.y, to.y),
+                   std::max(from.x, to.x) + 1, std::max(from.y, to.y) + 1};
+        const int arrow_pad = std::max(pad, MulDiv(11, dpi, 96));
+        InflateRect(&drawing, arrow_pad, arrow_pad);
+    }
+    const LONG label_x = std::clamp(anchor.left, available.left, available.right - label_width - button_width);
+    const LONG label_above = anchor.top - pad - label_height;
+    const LONG label_below = anchor.bottom + pad;
+    const bool prefer_above = !area && from.y < to.y && label_above >= available.top;
+    const LONG label_y = prefer_above || label_below + label_height > available.bottom
+        ? std::max(available.top, label_above) : label_below;
     close_bounds = {label_x + label_width - available.left, label_y - available.top,
                     label_x + label_width + button_width - available.left, label_y + label_height - available.top};
-    const LONG left = std::max(available.left, std::min(box.left - pad, label_x));
-    const LONG top = std::max(available.top, std::min(box.top - pad, label_y));
-    const LONG right = std::min(available.right, std::max(box.right + pad, label_x + label_width));
-    const LONG bottom = std::min(available.bottom, std::max(box.bottom + pad, label_y + label_height));
-    const int width = right - left;
-    const int height = bottom - top;
+    if (label_width > 0) {
+        const RECT label{label_x, label_y, label_x + label_width, label_y + label_height};
+        UnionRect(&drawing, &drawing, &label);
+    }
+    IntersectRect(&drawing, &drawing, &available);
+    const LONG left = drawing.left;
+    const LONG top = drawing.top;
+    const int width = drawing.right - left;
+    const int height = drawing.bottom - top;
 
     DrawingSurface surface;
     auto* pixels = create_surface(surface, width, height);
@@ -288,12 +378,21 @@ POINT render(HWND window, const RECT& available, const RECT& box, const std::wst
     graphics.Clear(Color(0, 0, 0, 0));
     graphics.SetSmoothingMode(SmoothingModeAntiAlias);
     graphics.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
-    const Rect ellipse(box.left - left, box.top - top, box.right - box.left, box.bottom - box.top);
     Pen outline(Color(224, 24, 18, 35), static_cast<REAL>(MulDiv(5, dpi, 96)));
     Pen highlight(Color(255, 255, 211, 92), static_cast<REAL>(MulDiv(3, dpi, 96)));
-    graphics.DrawEllipse(&outline, ellipse);
-    graphics.DrawEllipse(&highlight, ellipse);
-    if (!comment.empty()) {
+    if (area) {
+        const Rect box(anchor.left - left, anchor.top - top, anchor.right - anchor.left, anchor.bottom - anchor.top);
+        if (area->shape == AreaShape::ellipse) {
+            graphics.DrawEllipse(&outline, box);
+            graphics.DrawEllipse(&highlight, box);
+        } else {
+            graphics.DrawRectangle(&outline, box);
+            graphics.DrawRectangle(&highlight, box);
+        }
+    } else {
+        draw_arrow(graphics, outline, highlight, from, to, drawing, dpi);
+    }
+    if (label_width > 0) {
         SolidBrush background(Color(248, 34, 25, 47));
         SolidBrush text(Color(255, 255, 255, 255));
         graphics.FillRectangle(&background, Rect(label_x - left, label_y - top, label_width, label_height));
@@ -474,20 +573,14 @@ LRESULT CALLBACK Overlay::close_button_proc(HWND window, UINT message, WPARAM wp
     }
 }
 
-void Overlay::show(const Snapshot& snapshot, const RECT& box, const std::wstring& comment, bool append) {
+void Overlay::show(const Snapshot& snapshot, const MarkGeometry& geometry, const std::wstring& comment, bool append) {
     if (!same_window(snapshot.target)) throw std::runtime_error("The target window closed. Inspect again.");
     const RECT actual = bounds_of(snapshot.target.handle);
     if (!EqualRect(&snapshot.bounds, &actual) || GetDpiForWindow(snapshot.target.handle) != snapshot.dpi) {
         throw std::runtime_error("The target window moved or changed size. Inspect again.");
     }
 
-    const RECT area{
-        MulDiv(box.left, actual.right - actual.left, snapshot.width),
-        MulDiv(box.top, actual.bottom - actual.top, snapshot.height),
-        MulDiv(box.right, actual.right - actual.left, snapshot.width),
-        MulDiv(box.bottom, actual.bottom - actual.top, snapshot.height),
-    };
-    if (IsRectEmpty(&area)) throw std::runtime_error("The marked area is too small.");
+    const auto scaled = scale_mark(geometry, snapshot, actual);
 
     auto group = std::find_if(groups_.begin(), groups_.end(), [&](const WindowAnnotations& entry) {
         return entry.target.handle == snapshot.target.handle;
@@ -496,7 +589,7 @@ void Overlay::show(const Snapshot& snapshot, const RECT& box, const std::wstring
         group->target.process == snapshot.target.process && group->dpi == snapshot.dpi &&
         same_size(group->bounds, actual);
     if (add_to_group && std::any_of(group->marks.begin(), group->marks.end(), [&](const Annotation& note) {
-        return EqualRect(&area, &note.area) && comment == note.comment;
+        return scaled == note.geometry && comment == note.comment;
     })) return;
     if (append) {
         size_t count = 0;
@@ -507,16 +600,14 @@ void Overlay::show(const Snapshot& snapshot, const RECT& box, const std::wstring
     }
 
     const auto instance = GetModuleHandleW(nullptr);
-    Window window(CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
+    const HWND foreground = GetForegroundWindow();
+    const DWORD z_style = is_topmost(snapshot.target.handle) || foreground == snapshot.target.handle ? WS_EX_TOPMOST : 0;
+    Window window(CreateWindowExW(z_style | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW,
         mark_class, L"Screen Annotator", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, nullptr));
     check_pointer(window.get());
-    RECT screen_area = area;
-    OffsetRect(&screen_area, actual.left, actual.top);
     RECT close_bounds{};
-    const POINT position = render(window.get(), actual, screen_area, comment, snapshot.dpi, close_bounds);
-    Annotation note{std::move(window), area, comment, {position.x - actual.left, position.y - actual.top}, close_bounds};
-    const HWND foreground = GetForegroundWindow();
-
+    const POINT position = render(window.get(), actual, scaled, comment, snapshot.dpi, close_bounds);
+    Annotation note{std::move(window), scaled, comment, {position.x - actual.left, position.y - actual.top}, close_bounds};
     if (add_to_group) {
         group->marks.push_back(std::move(note));
         try {

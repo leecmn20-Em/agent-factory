@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "screen-annotator",
-  "version": "0.1.4",
-  "description": "Find buttons and menus in a currently open Windows app and mark their location on the desktop with an ellipse and a short note.",
+  "version": "0.1.6",
+  "description": "Find buttons and menus in a currently open Windows app and mark their location with an ellipse, rectangle, or arrow and an optional note.",
   "license": "MIT",
   "extensions": {
     "com.openai": {

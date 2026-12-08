@@ -4,13 +4,15 @@ param(
     [switch]$VerifyCleared,
     [switch]$Dismiss,
     [int]$ExpectedMarks = -1,
-    [switch]$ResizeFixture
+    [switch]$ResizeFixture,
+    [string]$VerifyPaint
 )
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
 using System;
+using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 public class PassiveFixture : Form {
@@ -36,6 +38,28 @@ public class PassiveFixture : Form {
     [DllImport("user32.dll")]
     public static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32.dll")]
+    public static extern IntPtr GetDC(IntPtr window);
+    [DllImport("user32.dll")]
+    public static extern int ReleaseDC(IntPtr window, IntPtr dc);
+    [DllImport("gdi32.dll")]
+    static extern bool BitBlt(IntPtr dest, int x, int y, int width, int height, IntPtr source,
+        int sourceX, int sourceY, uint flags);
+    public static int ReadDesktopPixel(IntPtr dc, int x, int y) {
+        using (var bitmap = new Bitmap(1, 1)) {
+            using (var graphics = Graphics.FromImage(bitmap)) {
+                var dest = graphics.GetHdc();
+                try {
+                    if (!BitBlt(dest, 0, 0, 1, 1, dc, x, y, 0x40CC0020)) {
+                        throw new InvalidOperationException("Could not capture the desktop pixel.");
+                    }
+                } finally {
+                    graphics.ReleaseHdc(dest);
+                }
+            }
+            return bitmap.GetPixel(0, 0).ToArgb() & 0xffffff;
+        }
+    }
+    [DllImport("user32.dll")]
     public static extern IntPtr GetAncestor(IntPtr window, uint flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam,
@@ -49,6 +73,32 @@ public class PassiveFixture : Form {
 }
 '@
 [void][PassiveFixture]::SetProcessDpiAwarenessContext([IntPtr](-4))
+
+if ($VerifyPaint) {
+    $target = [PassiveFixture]::FindWindow([NullString]::Value, $env:SCREEN_ANNOTATOR_FIXTURE)
+    $bounds = New-Object PassiveFixture+Rect
+    if ([PassiveFixture]::DwmGetWindowAttribute($target, 9, [ref]$bounds, 16) -ne 0) {
+        throw 'Unable to read the fixture frame bounds.'
+    }
+    $dc = [PassiveFixture]::GetDC([IntPtr]::Zero)
+    if ($dc -eq [IntPtr]::Zero) { throw 'Unable to read the desktop pixels.' }
+    try {
+        foreach ($sample in ($VerifyPaint -split ';')) {
+            $x, $y = $sample -split ','
+            $deadline = [DateTime]::UtcNow.AddSeconds(2)
+            do {
+                $pixel = [PassiveFixture]::ReadDesktopPixel($dc, ($bounds.Left + [int]$x), ($bounds.Top + [int]$y))
+                if ($pixel -eq 0x00FFD35C) { break }
+                Start-Sleep -Milliseconds 25
+            } while ([DateTime]::UtcNow -lt $deadline)
+            if ($pixel -ne 0x00FFD35C) { throw "Missing highlight at $sample. Actual pixel: $pixel." }
+        }
+        Write-Output "Found highlights at $VerifyPaint"
+    } finally {
+        [void][PassiveFixture]::ReleaseDC([IntPtr]::Zero, $dc)
+    }
+    exit 0
+}
 
 function Get-VisibleWindows([string]$Class) {
     $window = [IntPtr]::Zero
@@ -227,9 +277,9 @@ if ($Fixture) {
     $timer.Interval = 100
     $timer.Add_Tick({
         $timer.Stop()
-        # The child console uses SW_HIDE. Show the test form without activating it.
-        [void][PassiveFixture]::SetWindowPos($form.Handle, [IntPtr]::Zero, 0, 0, 0, 0, 0x53)
-        [void][PassiveFixture]::SetWindowPos($second.Handle, [IntPtr]::Zero,
+        # Keep other apps from covering the hit-test points without taking focus.
+        [void][PassiveFixture]::SetWindowPos($form.Handle, [IntPtr](-1), 0, 0, 0, 0, 0x53)
+        [void][PassiveFixture]::SetWindowPos($second.Handle, [IntPtr](-1),
             ($form.Left + 265), ($form.Top + 50), 0, 0, 0x51)
     })
     $timer.Start()

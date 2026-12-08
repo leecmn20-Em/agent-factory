@@ -4,8 +4,10 @@
 
 #include <windows.h>
 #include <memory>
+#include <optional>
 #include <string>
 #include <type_traits>
+#include <variant>
 #include <vector>
 
 struct TargetWindow {
@@ -27,11 +29,36 @@ struct Snapshot {
 std::vector<TargetWindow> find_windows(const std::wstring& query);
 Snapshot capture_window(const TargetWindow& target);
 
+enum class AreaShape { ellipse, rectangle };
+
+struct AreaMark {
+    AreaShape shape;
+    RECT box;
+
+    bool operator==(const AreaMark& other) const {
+        return shape == other.shape && EqualRect(&box, &other.box);
+    }
+};
+
+struct MarkPoint {
+    LONG x;
+    LONG y;
+    bool operator==(const MarkPoint&) const = default;
+};
+
+struct ArrowMark {
+    MarkPoint to;
+    std::optional<MarkPoint> from;
+    bool operator==(const ArrowMark&) const = default;
+};
+
+using MarkGeometry = std::variant<AreaMark, ArrowMark>;
+
 class Overlay {
 public:
     explicit Overlay(HWND window);
     ~Overlay();
-    void show(const Snapshot& snapshot, const RECT& box, const std::wstring& comment, bool append);
+    void show(const Snapshot& snapshot, const MarkGeometry& geometry, const std::wstring& comment, bool append);
     void clear();
 
 private:
@@ -42,7 +69,7 @@ private:
 
     struct Annotation {
         Window window;
-        RECT area;
+        MarkGeometry geometry;
         std::wstring comment;
         POINT offset;
         RECT close_bounds;

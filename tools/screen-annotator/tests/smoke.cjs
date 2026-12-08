@@ -64,6 +64,8 @@ async function main() {
     const catalog = await request("tools/list");
     assert.deepEqual(catalog.tools.map(tool => tool.name), ["inspect_window", "annotate", "clear"]);
     assert.equal(catalog.tools[1].inputSchema.properties.append?.type, "boolean");
+    assert.deepEqual(catalog.tools[1].inputSchema.properties.shape?.enum, ["ellipse", "rectangle", "arrow"]);
+    assert.ok(!catalog.tools[1].inputSchema.required.includes("comment"), "comment is optional");
     assert.equal((await call("inspect_window", { app: " " })).isError, true);
     assert.equal((await call("inspect_window", { app: "__screen_annotator_missing_79912__" })).isError, true);
     const stale = await call("annotate", { frame_id: "stale", box: [0, 0, 20, 20], comment: "저장" });
@@ -75,9 +77,44 @@ async function main() {
       assert.equal(png.readUInt32BE(16), frame.width);
       assert.equal(png.readUInt32BE(20), frame.height);
       const note = { frame_id: frame.frame_id, box: [36, 50, 120, 35], comment: "여기에서 저장" };
+      const unlabelled = { frame_id: frame.frame_id, box: note.box };
+      assert.equal((await call("annotate", { ...unlabelled, comment: null })).isError, true);
+      await annotate(unlabelled);
+      await annotate({ ...unlabelled, comment: "", append: true });
+      await annotate({ ...unlabelled, comment: " \t ", append: true });
+      verifyDesktop("-ExpectedMarks", "1");
+      verifyDesktop("-Dismiss");
+
       const sameWindow = { ...note, box: [170, 50, 90, 35], comment: "다음 위치", append: true };
       assert.equal((await call("annotate", { ...note, box: [frame.width, 0, 10, 10] })).isError, true);
       assert.equal((await call("annotate", { ...note, append: "true" })).isError, true);
+
+      const rectangle = { frame_id: frame.frame_id, shape: "rectangle", box: [48, 55, 120, 42] };
+      const pointer = { frame_id: frame.frame_id, shape: "arrow", to: [180, 70], comment: "여기에서 선택" };
+      const flow = { frame_id: frame.frame_id, shape: "arrow", from: [160, 130], to: [300, 130] };
+      await annotate(rectangle);
+      verifyDesktop("-VerifyPaint", "48,55");
+      await annotate(pointer);
+      verifyDesktop("-VerifyPaint", "180,90");
+      await annotate(flow);
+      verifyDesktop("-VerifyPaint", "230,130;290,125");
+      await annotate({ ...rectangle, append: true });
+      await annotate({ ...rectangle, shape: "ellipse", append: true });
+      for (const invalid of [
+        { ...unlabelled, shape: "triangle" },
+        { ...unlabelled, shape: null },
+        { frame_id: frame.frame_id, shape: "rectangle" },
+        { frame_id: frame.frame_id, shape: "arrow", from: flow.from },
+        { ...pointer, to: [frame.width, 70] },
+        { ...pointer, box: note.box },
+        { ...pointer, from: [180, 70] },
+        { ...pointer, from: [12.5, 20] },
+        { ...rectangle, to: pointer.to },
+      ]) {
+        assert.equal((await call("annotate", invalid)).isError, true, JSON.stringify(invalid));
+      }
+      verifyDesktop("-ExpectedMarks", "3");
+
       const second = secondTitle && (await inspect(secondTitle)).frame;
       const otherWindow = second && { ...note, frame_id: second.frame_id, append: true };
       await annotate(note);
